@@ -89,6 +89,9 @@ server.listen(0, async () => {
       out: document.querySelectorAll('#map path.c.out').length, outline: !!document.querySelector('#map .cdo')?.getAttribute('d') }));
     check(dist.h === "Wisconsin's 2nd district" && dist.rows === 6, 'district search lists the district and its 6 counties');
     check(dist.out === 3144 - 6 && dist.outline, 'district fades the other counties and draws its outline');
+    const info = await p.evaluate(() => ({ n: document.querySelectorAll('#district button.info').length, txt: /of its land/.test(document.querySelector('#district tbody').textContent) }));
+    await p.hover('#district button.info >> nth=0'); await p.waitForTimeout(150);
+    check(info.n > 0 && !info.txt && /% of .+'s land is in this district\./.test(await p.textContent('#tip')) && await p.isVisible('#tip'), 'land shares sit behind an i that shows them in a small box');
     await p.click('#district button[data-c="55105"]'); await p.waitForTimeout(300);
     check((await p.textContent('#profile .pname')).startsWith('Rock County'), 'clicking a county in the district list selects it');
     await p.click('#dist-clear'); await p.waitForTimeout(300);
@@ -101,6 +104,12 @@ server.listen(0, async () => {
     await p.selectOption('#statefilter', ''); await p.waitForTimeout(200);
     check(await p.locator('#map path.c.out').count() === 0 && await p.locator('#district').isHidden(), 'Clear district restores the map');
 
+    const types = async (t, q) => { await p.click(`#stype button[data-v="${t}"]`); await p.fill('#search', q); await p.waitForTimeout(400); return p.evaluate(() => [...document.querySelectorAll('#results .rt')].map(e => e.textContent)); };
+    const tc = await types('City', 'washington'), ts = await types('State', 'washington'), td = await types('District', 'wisconsin'), ta = await types('all', 'washington');
+    check(tc.length > 5 && tc.every(t => t === 'City') && ts.join() === 'State' && td.length === 8 && td.every(t => t === 'District') && new Set(ta).size >= 3,
+      'search type buttons limit results to cities, states or districts (a state name lists its districts)');
+    check(await p.getAttribute('#stype button[data-v="all"]', 'aria-pressed') === 'true' && (await p.getAttribute('#search', 'placeholder')).startsWith('County, city'), 'All is back on after picking it');
+    await p.fill('#search', '');
     await p.click('#geo button[data-v="state"]'); await p.waitForTimeout(300);
     check(await p.locator('#map path.s').count() > 50, 'state view draws states');
     await p.click('#geo button[data-v="county"]');
