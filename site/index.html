@@ -903,14 +903,15 @@ function wire() {
     tip.style.left = Math.max(4, r.right - t.width) + 'px'; tip.style.top = (r.top - t.height - 6 < 4 ? r.bottom + 6 : r.top - t.height - 6) + 'px';
   };
   // on scroll the box follows its i (keyboard focus can scroll the page); a map tooltip just closes
-  addEventListener('scroll', () => { if (tipFor && tipFor.isConnected && tip.style.display === 'block') infoTip(tipFor); else hideTip(); }, { passive: true });
+  addEventListener('scroll', () => { if (tipFor && tipFor.isConnected && tip.style.display === 'block' && tipFor.getBoundingClientRect().bottom > 0) infoTip(tipFor); else hideTip(); }, { passive: true });
   $('#district').addEventListener('pointerover', e => { const b = e.target.closest('button.info'); if (b) infoTip(b); });
   // leaving an i: go back to the focused i's box if there is one, else close
-  $('#district').addEventListener('pointerout', e => { if (!e.target.closest('button.info')) return; const f = document.activeElement?.closest?.('#district button.info'); if (f) infoTip(f); else hideTip(); });
+  $('#district').addEventListener('pointerout', e => { if (!e.target.closest('button.info')) return; const f = !tipClosed && document.activeElement?.closest?.('#district button.info'); if (f && f.getBoundingClientRect().bottom > 0) infoTip(f); else hideTip(); });
   // Escape closes it, and so does a tap anywhere else (iPhones do not focus a tapped button)
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && tipFor) hideTip(); });
+  let tipClosed = false;   // Escape closed the focused i's box: keep it closed until focus moves
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && tipFor) { hideTip(); tipClosed = true; } });
   document.addEventListener('pointerdown', e => { if (tipFor && !e.target.closest('button.info')) hideTip(); });
-  $('#district').addEventListener('focusin', e => { const b = e.target.closest('button.info'); if (b) infoTip(b); });
+  $('#district').addEventListener('focusin', e => { tipClosed = false; const b = e.target.closest('button.info'); if (b) infoTip(b); });
   $('#district').addEventListener('focusout', e => { if (e.target.closest('button.info')) hideTip(); });
   $('#district').addEventListener('click', e => {
     const ib = e.target.closest('button.info'); if (ib) { infoTip(ib); return; }
