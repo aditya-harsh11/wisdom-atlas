@@ -112,6 +112,9 @@ server.listen(0, async () => {
     const tc = await types('City', 'washington'), ts = await types('State', 'washington'), td = await types('District', 'wisconsin'), ta = await types('all', 'washington');
     check(tc.length > 5 && tc.every(t => t === 'City') && ts.join() === 'State' && td.length === 8 && td.every(t => t === 'District') && new Set(ta).size >= 3,
       'search type buttons limit results to cities, states or districts (a state name lists its districts)');
+    await p.focus('#stype button[data-v="city"], #stype button[data-v="City"]'); await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Tab');
+    const ring = await p.evaluate(() => { const b = document.activeElement, cs = getComputedStyle(b); return b.closest('#stype') && cs.outlineStyle !== 'none' && parseFloat(cs.outlineOffset) < 0; });
+    check(ring, 'a focused type button shows its focus ring inside the button');
     check(await p.getAttribute('#stype button[data-v="all"]', 'aria-pressed') === 'true' && (await p.getAttribute('#search', 'placeholder')).startsWith('County, city'), 'All is back on after picking it');
     await p.fill('#search', '');
     await p.click('#geo button[data-v="state"]'); await p.waitForTimeout(300);

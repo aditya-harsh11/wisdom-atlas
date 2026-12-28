@@ -60,6 +60,7 @@ select, input[type=text], input[type=search] { width: 100%; padding: 7px 9px; bo
 /* lines between buttons come from the 1px gaps, so a second row at large text sizes still looks like one control */
 .stype button, .stype button + button { flex: auto; padding: 5px 6px; font-size: 0.8125rem; border: 0; background: var(--sheet); }
 .stype button.on { background: var(--ink); }
+.stype button:focus-visible { outline-offset: -3px; }
 .chk { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; cursor: pointer; }
 .chk input { margin-top: 3px; accent-color: var(--accent); }
 fieldset { border: 0; padding: 0; margin: 0; }
@@ -685,7 +686,9 @@ function searchAll(q, type = S.stype) {
   if (SEARCH.places && type === 'District' && !dists.length) {
     // every state whose name starts with the text ("new" = NH, NJ, NM, NY), else forms like "wisconsin's"
     const t = norm(dq);
-    for (const [ab, nm] of STNAME()) if ((ab.toLowerCase() === t || norm(nm).startsWith(t)) && SEARCH.byState.has(ab)) dists.push(...SEARCH.byState.get(ab));
+    const sts = [...STNAME()].filter(([ab, nm]) => (ab.toLowerCase() === t || norm(nm).startsWith(t)) && SEARCH.byState.has(ab))
+      .sort((a, b) => (b[0].toLowerCase() === t) - (a[0].toLowerCase() === t));   // "ma" is Massachusetts before Maine
+    for (const [ab] of sts) dists.push(...SEARCH.byState.get(ab));
     if (!dists.length) dists = parseDistrict(dq + ' districts');
   }
   for (const d of dists.slice(0, 60)) out.push({ t: 'District', label: `${distName(d)} (${distCode(d)})`, act: () => pickDistrict(d.id) });
@@ -902,7 +905,8 @@ function wire() {
   // on scroll the box follows its i (keyboard focus can scroll the page); a map tooltip just closes
   addEventListener('scroll', () => { if (tipFor && tipFor.isConnected && tip.style.display === 'block') infoTip(tipFor); else hideTip(); }, { passive: true });
   $('#district').addEventListener('pointerover', e => { const b = e.target.closest('button.info'); if (b) infoTip(b); });
-  $('#district').addEventListener('pointerout', e => { const b = e.target.closest('button.info'); if (b && document.activeElement !== b) hideTip(); });
+  // leaving an i: go back to the focused i's box if there is one, else close
+  $('#district').addEventListener('pointerout', e => { if (!e.target.closest('button.info')) return; const f = document.activeElement?.closest?.('#district button.info'); if (f) infoTip(f); else hideTip(); });
   // Escape closes it, and so does a tap anywhere else (iPhones do not focus a tapped button)
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && tipFor) hideTip(); });
   document.addEventListener('pointerdown', e => { if (tipFor && !e.target.closest('button.info')) hideTip(); });
