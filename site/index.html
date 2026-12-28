@@ -56,8 +56,10 @@ main { flex: 1; min-height: 0; }
 select, input[type=text], input[type=search] { width: 100%; padding: 7px 9px; border: 1px solid var(--rule); border-radius: 6px; background: #fff; }
 .hint { color: var(--ink-2); font-size: 0.78125rem; }
 .note { font-size: 0.75rem; color: var(--muted); }
-.stype { display: flex; flex-wrap: wrap; margin-bottom: 6px; }
-.stype button { flex: auto; padding: 5px 6px; font-size: 0.8125rem; }
+.stype { display: flex; flex-wrap: wrap; gap: 1px; background: var(--rule); margin-bottom: 6px; }
+/* lines between buttons come from the 1px gaps, so a second row at large text sizes still looks like one control */
+.stype button, .stype button + button { flex: auto; padding: 5px 6px; font-size: 0.8125rem; border: 0; background: var(--sheet); }
+.stype button.on { background: var(--ink); }
 .chk { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; cursor: pointer; }
 .chk input { margin-top: 3px; accent-color: var(--accent); }
 fieldset { border: 0; padding: 0; margin: 0; }
@@ -107,6 +109,7 @@ legend { padding: 0; }
 .dist .cmpt button { all: unset; cursor: pointer; display: block; padding: 7px 6px; width: 100%; box-sizing: border-box; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .dist .cmpt button:focus-visible { outline: 2px solid var(--mark); outline-offset: -2px; }
 .dist .cmpt button.info { display: inline-grid; place-items: center; width: 16px; height: 16px; padding: 0; margin-left: 4px; border: 1px solid var(--muted); border-radius: 50%; color: var(--ink-2); font: italic 700 0.625rem/1 Georgia, serif; text-decoration: none; vertical-align: 1px; }
+@media (pointer: coarse) { .dist .cmpt button.info { width: 24px; height: 24px; font-size: 0.75rem; } }
 .dist .cmpt button.info:hover { border-color: var(--accent); color: var(--accent); }
 #map path.c.out { opacity: .2; }
 #map .cdo { fill: none; stroke: var(--ink); stroke-width: 2px; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; pointer-events: none; }
@@ -259,7 +262,7 @@ th { font-size: 0.6875rem; letter-spacing: .07em; text-transform: uppercase; col
     <div><label class="lbl" for="statefilter">Zoom to a state</label><select id="statefilter"></select></div>
     <div><label class="lbl" for="search">Find a place</label>
       <div class="seg stype" id="stype" role="group" aria-label="What to search for"><button data-v="all">All</button><button data-v="County">County</button><button data-v="City">City</button><button data-v="State">State</button><button data-v="District">District</button></div>
-      <input type="search" id="search" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="County, city, state or district" autocomplete="off" aria-describedby="search-h" aria-controls="results">
+      <input type="search" id="search" maxlength="100" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="County, city, state or district" autocomplete="off" aria-describedby="search-h" aria-controls="results">
       <p class="note" id="search-h">For example Dane County, Berkeley, Ohio or WI-2 (a congressional district).</p>
       <div class="results" id="results" role="listbox" aria-label="Places" hidden></div><p class="results none" id="results-msg" hidden></p><span class="sr-only" id="search-n" aria-live="polite"></span></div>
   </aside>
@@ -676,7 +679,15 @@ function searchAll(q, type = S.stype) {
   const out = [], qn = norm(q), C = D.county, want = t => type === 'all' || type === t;
   if (!qn) return out;
   // with District picked, a state name alone lists its districts ("wisconsin" = "wisconsin districts")
-  const dists = !SEARCH.places || !want('District') ? [] : parseDistrict(q).length || type !== 'District' ? parseDistrict(q) : parseDistrict(q + ' districts');
+  // and "district of columbia" or "washington dc" is DC's district
+  const dq = type === 'District' ? norm(q).replace(/^(district of columbia|washington,? dc)$/, 'dc') : q;
+  let dists = !SEARCH.places || !want('District') ? [] : parseDistrict(dq);
+  if (SEARCH.places && type === 'District' && !dists.length) {
+    // every state whose name starts with the text ("new" = NH, NJ, NM, NY), else forms like "wisconsin's"
+    const t = norm(dq);
+    for (const [ab, nm] of STNAME()) if ((ab.toLowerCase() === t || norm(nm).startsWith(t)) && SEARCH.byState.has(ab)) dists.push(...SEARCH.byState.get(ab));
+    if (!dists.length) dists = parseDistrict(dq + ' districts');
+  }
   for (const d of dists.slice(0, 60)) out.push({ t: 'District', label: `${distName(d)} (${distCode(d)})`, act: () => pickDistrict(d.id) });
   if (want('State')) for (let i = 0; i < D.state.n; i++) {
     const nm = norm(D.state.name[i]);
@@ -720,8 +731,11 @@ function showResults(q) {
   const open = q.length >= 2, msg = $('#results-msg');
   box.hidden = !open || !RESULTS.length; srch.setAttribute('aria-expanded', String(!box.hidden));
   box.innerHTML = RESULTS.map((r, j) => `<button role="option" aria-selected="false" data-r="${j}"><span>${esc(r.label)}</span><span class="rt">${r.t}</span></button>`).join('');
-  const note = !open ? '' : loading ? (RESULTS.length ? 'Looking for cities and districts…' : 'Searching…')
-    : SEARCH.failed ? 'The city and district lists did not load, so only counties and states are shown.' : RESULTS.length ? '' : `No ${S.stype === 'all' ? 'place' : S.stype.toLowerCase()} by that name.`;
+  // County and State need no extra lists; City and District do
+  const lists = S.stype === 'all' || S.stype === 'City' || S.stype === 'District';
+  const lost = { all: 'The city and district lists did not load, so only counties and states are shown.', City: 'The list of cities did not load. Try again in a moment.', District: 'The list of districts did not load. Try again in a moment.' };
+  const note = !open ? '' : loading && lists ? (RESULTS.length ? 'Looking for cities and districts…' : 'Searching…')
+    : SEARCH.failed && lists ? lost[S.stype] : RESULTS.length ? '' : S.stype === 'all' ? 'No place by that name.' : `No ${S.stype.toLowerCase()} by that name. Pick All to search everything.`;
   msg.hidden = !note; msg.textContent = note;
   $('#search-n').textContent = !open ? '' : RESULTS.length ? `${RESULTS.length} result${RESULTS.length === 1 ? '' : 's'}` : note;
 }
@@ -881,14 +895,17 @@ function wire() {
   });
   // the share shows in a small box just above the i, lined up with its right edge
   const infoTip = b => {
-    tipFor = b; tip.textContent = b.dataset.tip; tip.style.display = 'block';
+    tipFor = b; tip.textContent = b.dataset.tip; tip.style.left = '0px'; tip.style.display = 'block';
     const r = b.getBoundingClientRect(), t = tip.getBoundingClientRect();
     tip.style.left = Math.max(4, r.right - t.width) + 'px'; tip.style.top = (r.top - t.height - 6 < 4 ? r.bottom + 6 : r.top - t.height - 6) + 'px';
   };
   // on scroll the box follows its i (keyboard focus can scroll the page); a map tooltip just closes
   addEventListener('scroll', () => { if (tipFor && tipFor.isConnected && tip.style.display === 'block') infoTip(tipFor); else hideTip(); }, { passive: true });
   $('#district').addEventListener('pointerover', e => { const b = e.target.closest('button.info'); if (b) infoTip(b); });
-  $('#district').addEventListener('pointerout', e => { if (e.target.closest('button.info')) hideTip(); });
+  $('#district').addEventListener('pointerout', e => { const b = e.target.closest('button.info'); if (b && document.activeElement !== b) hideTip(); });
+  // Escape closes it, and so does a tap anywhere else (iPhones do not focus a tapped button)
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && tipFor) hideTip(); });
+  document.addEventListener('pointerdown', e => { if (tipFor && !e.target.closest('button.info')) hideTip(); });
   $('#district').addEventListener('focusin', e => { const b = e.target.closest('button.info'); if (b) infoTip(b); });
   $('#district').addEventListener('focusout', e => { if (e.target.closest('button.info')) hideTip(); });
   $('#district').addEventListener('click', e => {
