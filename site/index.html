@@ -326,7 +326,7 @@ th { font-size: 0.6875rem; letter-spacing: .07em; text-transform: uppercase; col
 
 <dialog class="pop" id="cs-dialog" aria-labelledby="cs-dh">
   <h2 id="cs-dh">Absolute or relative colors?</h2>
-  <p><b>Absolute</b> uses one fixed scale from 0% to 100% for the survey questions, so maps of different questions can be compared; other measures run from 0 (or their lowest value) to their highest county. <b>Relative</b> stretches the colors over only the values on this map, so differences between places are easier to see.</p>
+  <p><b>Absolute</b> uses one fixed scale from 0% to 100% for the survey questions, so maps of different questions can be compared; other measures run from 0 (or their lowest value) to near their highest place, with the top 1% sharing the darkest color. <b>Relative</b> stretches the colors over only the values on this map, so differences between places are easier to see.</p>
   <div class="row"><button class="btn" id="cs-close">Close</button></div>
 </dialog>
 
@@ -582,8 +582,10 @@ function mapColor() {
   const k = S.mapVar, a = sv(k), s = Float64Array.from(a).filter(isFinite).sort(), m = VAR.get(k);
   // Absolute = 0% to 100% for survey items, lowest to highest otherwise; Relative = only the values on the map (2nd to 98th percentile)
   const full = S.mapRange === 'full';
-  // survey items use 0% to 100%; outside percentages start at 0 and run to their highest county, so rare groups do not look blank
-  const lo = full ? (m.unit === '%' ? 0 : s[0]) : d3.quantileSorted(s, 0.02), hi = full ? (m.unit === '%' && m.kind === 'wisdom' ? 100 : s[s.length - 1]) : d3.quantileSorted(s, 0.98);
+  // survey items use 0% to 100%; outside measures start at 0 (or their lowest value) and run to the 99th percentile,
+  // so one extreme place does not leave the rest of the map in one pale color (the top 1% share the darkest color)
+  const top = m.kind === 'wisdom' && m.unit === '%' ? 100 : d3.quantileSorted(s, 0.99);
+  const lo = full ? (m.unit === '%' ? 0 : s[0]) : d3.quantileSorted(s, 0.02), hi = full ? top : d3.quantileSorted(s, 0.98);
   // 'div' (Gap from U.S.: red above the U.S. figure, blue below) has no button for now; Randy asked to hide it, Dec 29
   if (S.mapScale === 'div') {
     let c = m.nat != null ? m.nat : wmeanOf(k); if (m.log) c = Math.log10(c);

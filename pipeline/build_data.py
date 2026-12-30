@@ -339,7 +339,7 @@ st_lyn = tb.groupby(tb.index.str[:2]).sum().add(sr_st.value_counts(), fill_value
 st_p10 = p10.groupby(p10.index.str[:2]).sum()
 in48 = state.index.isin(lower48.str[:2].unique())
 state["lynchings"] = (1e4 * st_lyn.reindex(state.index).fillna(0) / st_p10.reindex(state.index)).where(in48)
-US["lynchings"] = float(1e4 * (tb.sum() + len(sr)) / p10[p10.index.isin(lower48)].sum())
+US["lynchings"] = float(1e4 * st_lyn.reindex(state.index[in48]).fillna(0).sum() / st_p10.reindex(state.index[in48]).sum())
 print("lynchings", {"tolnay_beck": int(tb.sum()), "seguin_rigby": int(len(sr)), "not_placed": lyn_lost, "us_total": int(lyn.sum())})
 
 # ---------------------------------------------------------------- racial bias: Project Implicit, county averages
@@ -455,7 +455,7 @@ SOURCES = {
              note="Share of residents enslaved in 1860, carried to year-2000 county lines. Counties that did not exist in 1860 (for example in the Dakotas and Oklahoma) have no value, and neither do Virginia's independent cities, Miami-Dade and D.C., which the source leaves blank; free states show 0. State values use 1860 populations."),
  "lynch": dict(name="Lynching records", org="Tolnay & Beck (via Acharya, Blackwell & Sen) and Seguin & Rigby (2019)", vintage="1882–1941",
                url="https://doi.org/10.1177/2378023119841780",
-               note="Tolnay & Beck cover AL, AR, FL, GA, KY, LA, MS, NC, SC and TN (1882–1930); Seguin & Rigby cover the other 38 lower states (1883–1941). Shown per 10,000 residents in 1910; 28 counties formed after 1910 (62 records) have no rate, and very small 1910 counties can show high rates from one or two records. Records are placed in the county where the killing happened, as it was then; a few fall in counties that no longer exist. Alaska, Hawaii and D.C. have no value."),
+               note="Tolnay & Beck cover AL, AR, FL, GA, KY, LA, MS, NC, SC and TN (1882–1930); Seguin & Rigby cover the other 38 lower states (1883–1941). Shown per 10,000 residents in 1910; counties with no 1910 population (mostly ones formed later, plus Connecticut's planning regions) have no rate, which leaves out 62 records, and very small 1910 counties can show high rates from one or two records. Records are placed in the county where the killing happened, as it was then; a few fall in counties that no longer exist. Alaska, Hawaii and D.C. have no value."),
  "iat": dict(name="Project Implicit Race IAT, county averages", org="Primbs & Calanchini (2026), from Project Implicit", vintage="2002–2024",
              url="https://doi.org/10.1177/19485506261495995",
              note="White respondents only; volunteers, not a random sample. Counties need at least 100 respondents. State values are respondent-weighted averages over all counties. Connecticut uses its old counties, so it has no county value."),
