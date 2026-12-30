@@ -142,9 +142,6 @@ legend { padding: 0; }
 #scatter circle.dim { fill: #9aa3ab; fill-opacity: .12; }
 #scatter circle.sel { fill: var(--mark); fill-opacity: 1; stroke: var(--ink); stroke-width: 1.5px; }
 #scatter .fit { stroke: var(--ink); stroke-width: 1.6px; fill: none; }
-.outl { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; font-size: 12.5px; }
-.outl button { all: unset; cursor: pointer; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-.outl button:hover { color: var(--accent); text-decoration: underline; }
 
 /* matrix */
 #matrix text { font: 11px var(--font-body); fill: var(--ink); }
@@ -205,6 +202,8 @@ th { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: v
 .top .seg button.on { background: var(--ink); color: #fff; }
 @media (max-width: 1180px) { .scwrap { flex: none; height: min(70vw, 560px); } }
 @media (max-width: 760px) { .top { height: auto; flex-wrap: wrap; padding: 8px 14px 0; } .top .back { width: 100%; } }
+/* keep room for the longest title so the map or chart stays the same size when the measure changes */
+@media (min-width: 1181px) { #v-correlate .plate > div:first-child { min-height: 10em; } }
 </style>
 <link rel="stylesheet" href="frame.css">
 </head>
@@ -215,18 +214,17 @@ th { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: v
   <a class="logo" href="https://ids.wisc.edu/" target="_blank" rel="noopener"><img src="assets/ids-logo.png" alt="Institute for Diversity Science, University of Wisconsin–Madison (opens in a new tab)" width="546" height="120"></a>
   <div class="title"><b>WISDOM Atlas</b><span>Wisconsin Diversity Opinion Maps</span></div>
   <div class="sp"></div>
-  <span class="preview">Unofficial preview</span>
 </header>
 <div class="tabbar">
   <nav class="tabs" aria-label="WISDOM sections">
     <a href="index.html" aria-current="page">Maps</a>
-    <a href="https://ids.wisc.edu/wisdom/?tab=about#about" target="_blank" rel="noopener">About<span class="ext" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
-    <a href="https://ids.wisc.edu/wisdom/?tab=methodology#methodology" target="_blank" rel="noopener">Methodology<span class="ext" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
-    <a href="https://ids.wisc.edu/wisdom/?tab=survey-questions#survey-questions" target="_blank" rel="noopener">Survey Questions<span class="ext" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
-    <a href="https://ids.wisc.edu/wisdom/?tab=faq#faq" target="_blank" rel="noopener">FAQ<span class="ext" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
-    <a href="https://ids.wisc.edu/wisdom/?tab=summary#summary" target="_blank" rel="noopener">Summary<span class="ext" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
-    <a href="https://ids.wisc.edu/wisdom/?tab=data-download#data-download" target="_blank" rel="noopener">Data Download<span class="ext" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
-    <a href="https://ids.wisc.edu/wisdom/?tab=feedback#feedback" target="_blank" rel="noopener">Feedback<span class="ext" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+    <a href="https://ids.wisc.edu/wisdom/?tab=about#about" target="_blank" rel="noopener">About<span class="sr-only"> (opens in a new tab)</span></a>
+    <a href="https://ids.wisc.edu/wisdom/?tab=methodology#methodology" target="_blank" rel="noopener">Methodology<span class="sr-only"> (opens in a new tab)</span></a>
+    <a href="https://ids.wisc.edu/wisdom/?tab=survey-questions#survey-questions" target="_blank" rel="noopener">Survey Questions<span class="sr-only"> (opens in a new tab)</span></a>
+    <a href="https://ids.wisc.edu/wisdom/?tab=faq#faq" target="_blank" rel="noopener">FAQ<span class="sr-only"> (opens in a new tab)</span></a>
+    <a href="https://ids.wisc.edu/wisdom/?tab=summary#summary" target="_blank" rel="noopener">Summary<span class="sr-only"> (opens in a new tab)</span></a>
+    <a href="https://ids.wisc.edu/wisdom/?tab=data-download#data-download" target="_blank" rel="noopener">Data Download<span class="sr-only"> (opens in a new tab)</span></a>
+    <a href="https://ids.wisc.edu/wisdom/?tab=feedback#feedback" target="_blank" rel="noopener">Feedback<span class="sr-only"> (opens in a new tab)</span></a>
   </nav>
   <div class="sp"></div>
 </div>
@@ -291,7 +289,6 @@ th { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: v
     <p id="r-words"></p>
     <div class="card"><h3>What survives each step</h3><div class="ladder" id="ladder"></div>
       <p class="note" style="margin-top:9px">Bars run from −1 to +1. The whisker on the last row is a 95% interval from resampling whole states.</p></div>
-    <div class="card"><h3>Places off the pattern</h3><div class="outl" id="outliers"></div></div>
     <div class="card" id="sel-card"></div>
   </aside>
 </section>
@@ -385,13 +382,17 @@ th { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: v
 
 <footer class="foot">
   <div class="in">
-    <a href="https://ids.wisc.edu/" target="_blank" rel="noopener"><img src="assets/ids-logo-reverse.png" alt="Institute for Diversity Science, University of Wisconsin–Madison (opens in a new tab)" width="546" height="120"></a>
-    <div>
-      <h2>Wisconsin Diversity Opinion Maps</h2>
-      <p>Survey estimates from the <a href="https://ids.wisc.edu/wisdom/" target="_blank" rel="noopener">Institute for Diversity Science</a>. Outside county measures come from the public sources named under each map.</p>
-      <p class="fine">Preview build for review by the WISDOM team. Not yet an official page of the Institute or of UW–Madison.</p>
+    <div class="fbrand">
+      <a href="https://ids.wisc.edu/" target="_blank" rel="noopener"><img src="assets/ids-logo-reverse.png" alt="Institute for Diversity Science, University of Wisconsin–Madison (opens in a new tab)" width="546" height="120"></a>
+      <p><a href="https://www.wisconsin.edu/" target="_blank" rel="noopener">Part of the Universities of Wisconsin<span class="sr-only"> (opens in a new tab)</span></a></p>
+    </div>
+    <div class="contact">
+      <h2>Contact Us</h2>
+      <p>Institute for Diversity Science<br>University of Wisconsin–Madison<br>1300 University Avenue #5780<br>Madison, WI 53706<br><a href="mailto:admin.ids@wisc.edu">Email us</a></p>
     </div>
   </div>
+  <p class="fine">Website feedback, questions or accessibility issues: <a href="mailto:admin.ids@wisc.edu">admin.ids@wisc.edu</a> | Learn more about <a href="https://www.wisc.edu/accessibility/" target="_blank" rel="noopener">accessibility at UW–Madison<span class="sr-only"> (opens in a new tab)</span></a>.</p>
+  <p class="fine">Survey estimates from the <a href="https://ids.wisc.edu/wisdom/" target="_blank" rel="noopener">Wisconsin Diversity Opinion Maps<span class="sr-only"> (opens in a new tab)</span></a>. Outside county measures come from the public sources named under each map.</p>
 </footer>
 
 
@@ -525,7 +526,7 @@ const Stats = (() => {
 // ---------------------------------------------------------------- state
 const S = { view: 'map', geo: 'county', mapVar: 'discrim_minority', mapScale: 'seq', stateFilter: '', sel: '55025',
   x: 'favor_di_programs', y: 'ice_race_income', method: 'pearson', weight: true, fe: false,
-  controls: ['trump24', 'ba_plus', 'pct_nhwhite', 'density', 'med_income'], plot: 'raw', mmode: 'simple', mcols: 'outside' };
+  controls: ['trump24', 'ba_plus', 'pct_nhwhite', 'density', 'med_income'], plot: 'adj', mmode: 'simple', mcols: 'outside' };
 const D = {}, VAR = new Map(), GROUP = new Map();
 let CAT, TOPO, MAP;
 const $ = s => document.querySelector(s);
@@ -749,7 +750,7 @@ function renderCorrelate() {
   svg.attr('viewBox', `0 0 ${W} ${H}`);
   const adj = S.plot === 'adj' && steps.length > 1 && isFinite(R.r);
   const P = isFinite(R.r) ? R : steps[0].res;
-  if (!P.keep) { svg.append('text').attr('x', W / 2).attr('y', H / 2).attr('text-anchor', 'middle').attr('fill', '#5d6670').text('Not enough places have both measures.'); $('#outliers').innerHTML = ''; renderSelCard(); return; }
+  if (!P.keep) { svg.append('text').attr('x', W / 2).attr('y', H / 2).attr('text-anchor', 'middle').attr('fill', '#5d6670').text('Not enough places have both measures.'); renderSelCard(); return; }
   const px = adj ? P.rx : P.x0, py = adj ? P.ry : P.y0, n = P.keep.length;
   const pad = e => { const d = (e[1] - e[0]) * 0.04 || 1; return [e[0] - d, e[1] + d]; };
   const xs = d3.scaleLinear().domain(pad(d3.extent(px))).range([M.l, W - M.r]), ys = d3.scaleLinear().domain(pad(d3.extent(py))).range([H - M.b, M.t]);
@@ -773,12 +774,6 @@ function renderCorrelate() {
   const line = Stats.fitLine(px, py, P.w), [d0, d1] = xs.domain();
   svg.append('line').attr('class', 'fit').attr('clip-path', 'url(#clip)').attr('x1', xs(d0)).attr('x2', xs(d1)).attr('y1', ys(line.a + line.b * d0)).attr('y2', ys(line.a + line.b * d1));
 
-  // outliers: largest residuals from the fitted line, among places above the median population
-  const medPop = d3.median(P.keep, i => g.pop[i]) || 0, res = [];
-  for (let j = 0; j < n; j++) if (g.pop[P.keep[j]] >= medPop) res.push([P.keep[j], py[j] - (line.a + line.b * px[j])]);
-  res.sort((a, b) => b[1] - a[1]);
-  const ob = ([i]) => `<button data-id="${g.ids[i]}" title="${esc(placeName(g, i))}">${esc(placeName(g, i))}</button>`;
-  $('#outliers').innerHTML = `<div><p class="note">Higher than expected</p>${res.slice(0, 4).map(ob).join('')}</div><div><p class="note">Lower than expected</p>${res.slice(-4).reverse().map(ob).join('')}</div>`;
   renderSelCard();
 }
 function renderSelCard() {
@@ -878,10 +873,11 @@ function wire() {
   $('#swap').addEventListener('click', () => { [S.x, S.y] = [S.y, S.x]; render(); });
   $('#opt-weight').addEventListener('change', e => { S.weight = e.target.checked; render(); });
   $('#opt-fe').addEventListener('change', e => { S.fe = e.target.checked; render(); });
-  $('#controls').addEventListener('change', e => { const v = e.target.value; S.controls = e.target.checked ? [...new Set([...S.controls, v])] : S.controls.filter(k => k !== v); S.controls = CAT.controls.filter(k => S.controls.includes(k)); render(); });
+  // holding something constant switches the plot to adjusted values; holding nothing switches it back to raw
+  $('#controls').addEventListener('change', e => { const v = e.target.value, had = S.controls.length; S.controls = e.target.checked ? [...new Set([...S.controls, v])] : S.controls.filter(k => k !== v); S.controls = CAT.controls.filter(k => S.controls.includes(k)); if (!had && S.controls.length) S.plot = 'adj'; if (!S.controls.length) S.plot = 'raw'; render(); });
   $('#statefilter').addEventListener('change', e => { S.stateFilter = e.target.value; const i = D.state.byAbbr.get(S.stateFilter); MAP.zoomTo(i != null ? D.state.ids[i] : null); render(); });
   const pick = e => { const b = e.target.closest('button[data-id]'); if (b) { S.sel = b.dataset.id; $('#results').hidden = true; render(); } };
-  ['#rank-hi', '#rank-lo', '#results', '#outliers'].forEach(id => $(id).addEventListener('click', pick));
+  ['#rank-hi', '#rank-lo', '#results'].forEach(id => $(id).addEventListener('click', pick));
   $('#search').addEventListener('input', e => {
     const q = e.target.value.trim().toLowerCase(), g = D[S.geo], out = [];
     if (q.length >= 2) {

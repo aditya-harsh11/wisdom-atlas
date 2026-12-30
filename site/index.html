@@ -85,6 +85,8 @@ legend { padding: 0; }
 .zoomhint { position: absolute; right: 12px; bottom: 12px; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; }
 .cs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .cs-l { font-size: 0.6875rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
+#palette { font-size: 0.75rem; padding: 2px 4px; max-width: 220px; }
+#pcolor { width: 34px; height: 24px; padding: 0; border: 1px solid var(--rule); border-radius: 4px; background: none; cursor: pointer; }
 .linkbtn { all: unset; cursor: pointer; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; font-size: 0.75rem; }
 .linkbtn:hover { color: var(--ink); }
 .linkbtn:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
@@ -109,9 +111,12 @@ legend { padding: 0; }
 .dist .cmpt td:first-child { padding: 0; }
 .dist .cmpt button { all: unset; cursor: pointer; display: block; padding: 7px 6px; width: 100%; box-sizing: border-box; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .dist .cmpt button:focus-visible { outline: 2px solid var(--mark); outline-offset: -2px; }
-.dist .cmpt button.info { display: inline-grid; place-items: center; width: 16px; height: 16px; padding: 0; margin-left: 4px; border: 1px solid var(--muted); border-radius: 50%; color: var(--ink-2); font: italic 700 0.625rem/1 Georgia, serif; text-decoration: none; vertical-align: 1px; }
-@media (pointer: coarse) { .dist .cmpt button.info { width: 24px; height: 24px; font-size: 0.75rem; } }
-.dist .cmpt button.info:hover { border-color: var(--accent); color: var(--accent); }
+.dist .part { color: var(--ink-2); font-size: 0.75rem; text-decoration: none; display: inline-block; margin-left: 4px; }
+/* a picked district shows above the county's numbers; "Show the county first" puts it back below */
+.rail.r.dfirst #district { order: -1; }
+.rail.r.dfirst .dist { border-top: 0; padding-top: 0; }
+.rail.r.dfirst #profile { border-top: 1px solid var(--rule); padding-top: 16px; }
+.dist .dtop { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 #map path.c.out { opacity: .2; }
 #map .cdo { fill: none; stroke: var(--ink); stroke-width: 2px; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; pointer-events: none; }
 
@@ -223,6 +228,8 @@ th { font-size: 0.6875rem; letter-spacing: .07em; text-transform: uppercase; col
   .scwrap { height: 90vw; flex: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* keep room for the longest title so the map or chart stays the same size when the measure changes */
+@media (min-width: 1181px) { #v-map .plate > div:first-child { min-height: 10em; } }
 </style>
 <link rel="stylesheet" href="frame.css">
 </head>
@@ -233,18 +240,17 @@ th { font-size: 0.6875rem; letter-spacing: .07em; text-transform: uppercase; col
   <a class="logo" href="https://ids.wisc.edu/" target="_blank" rel="noopener"><img src="assets/ids-logo.png" alt="Institute for Diversity Science, University of Wisconsin–Madison (opens in a new tab)" width="546" height="120"></a>
   <div class="title"><b>WISDOM Atlas</b><span>Wisconsin Diversity Opinion Maps</span></div>
   <div class="sp"></div>
-  <span class="preview">Unofficial preview</span>
 </header>
 <div class="tabbar">
   <nav class="tabs" aria-label="WISDOM sections">
     <a href="index.html" aria-current="page">Maps</a>
-    <a href="https://ids.wisc.edu/wisdom/?tab=about#about" target="_blank" rel="noopener">About<span class="ext" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
-    <a href="https://ids.wisc.edu/wisdom/?tab=methodology#methodology" target="_blank" rel="noopener">Methodology<span class="ext" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
-    <a href="https://ids.wisc.edu/wisdom/?tab=survey-questions#survey-questions" target="_blank" rel="noopener">Survey Questions<span class="ext" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
-    <a href="https://ids.wisc.edu/wisdom/?tab=faq#faq" target="_blank" rel="noopener">FAQ<span class="ext" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
-    <a href="https://ids.wisc.edu/wisdom/?tab=summary#summary" target="_blank" rel="noopener">Summary<span class="ext" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
-    <a href="https://ids.wisc.edu/wisdom/?tab=data-download#data-download" target="_blank" rel="noopener">Data Download<span class="ext" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
-    <a href="https://ids.wisc.edu/wisdom/?tab=feedback#feedback" target="_blank" rel="noopener">Feedback<span class="ext" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+    <a href="https://ids.wisc.edu/wisdom/?tab=about#about" target="_blank" rel="noopener">About<span class="sr-only"> (opens in a new tab)</span></a>
+    <a href="https://ids.wisc.edu/wisdom/?tab=methodology#methodology" target="_blank" rel="noopener">Methodology<span class="sr-only"> (opens in a new tab)</span></a>
+    <a href="https://ids.wisc.edu/wisdom/?tab=survey-questions#survey-questions" target="_blank" rel="noopener">Survey Questions<span class="sr-only"> (opens in a new tab)</span></a>
+    <a href="https://ids.wisc.edu/wisdom/?tab=faq#faq" target="_blank" rel="noopener">FAQ<span class="sr-only"> (opens in a new tab)</span></a>
+    <a href="https://ids.wisc.edu/wisdom/?tab=summary#summary" target="_blank" rel="noopener">Summary<span class="sr-only"> (opens in a new tab)</span></a>
+    <a href="https://ids.wisc.edu/wisdom/?tab=data-download#data-download" target="_blank" rel="noopener">Data Download<span class="sr-only"> (opens in a new tab)</span></a>
+    <a href="https://ids.wisc.edu/wisdom/?tab=feedback#feedback" target="_blank" rel="noopener">Feedback<span class="sr-only"> (opens in a new tab)</span></a>
   </nav>
   <div class="sp"></div>
   <div class="tsize" role="group" aria-labelledby="tsize-l"><span id="tsize-l">Text size</span><div class="seg" id="fsize"><button data-v="1" aria-label="Normal text">A</button><button data-v="1.15" aria-label="Larger text">A</button><button data-v="1.3" aria-label="Largest text">A</button></div></div>
@@ -258,13 +264,11 @@ th { font-size: 0.6875rem; letter-spacing: .07em; text-transform: uppercase; col
 <section class="view" id="v-map">
   <aside class="rail l">
     <div><label class="lbl" for="mapvar">Show on the map</label><select id="mapvar"></select></div>
-    <div><span class="lbl">Shade by</span>
-      <div class="seg" id="mapscale"><button data-v="seq">Value</button><button data-v="div">Gap from U.S.</button></div></div>
     <div><label class="lbl" for="statefilter">Zoom to a state</label><select id="statefilter"></select></div>
     <div><label class="lbl" for="search">Find a place</label>
-      <div class="seg stype" id="stype" role="group" aria-label="What to search for"><button data-v="all">All</button><button data-v="County">County</button><button data-v="City">City</button><button data-v="State">State</button><button data-v="District">District</button></div>
-      <input type="search" id="search" maxlength="100" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="County, city, state or district" autocomplete="off" aria-describedby="search-h" aria-controls="results">
-      <p class="note" id="search-h">For example Dane County, Berkeley, Ohio or WI-2 (a congressional district).</p>
+      <div class="seg stype" id="stype" role="group" aria-label="What to search for"><button data-v="all">All</button><button data-v="City">City</button><button data-v="County">County</button><button data-v="District">District</button><button data-v="State">State</button></div>
+      <input type="search" id="search" maxlength="100" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="City, county, district or state" autocomplete="off" aria-describedby="search-h" aria-controls="results">
+      <p class="note" id="search-h">For example Berkeley, Dane County, WI-2 (a congressional district) or Wisconsin.</p>
       <div class="results" id="results" role="listbox" aria-label="Places" hidden></div><p class="results none" id="results-msg" hidden></p><span class="sr-only" id="search-n" aria-live="polite"></span></div>
   </aside>
   <div class="plate">
@@ -274,6 +278,7 @@ th { font-size: 0.6875rem; letter-spacing: .07em; text-transform: uppercase; col
       <div class="mapfoot">
       <div class="legend">
         <div class="cs" role="group" aria-labelledby="cs-l"><span class="cs-l" id="cs-l">Color scheme</span><div class="seg" id="maprange"><button data-v="full">Absolute</button><button data-v="fit">Relative</button></div><button class="linkbtn" id="cs-help" aria-haspopup="dialog">What is this?</button></div>
+        <div class="cs"><label class="cs-l" for="palette">Colors</label><select id="palette"><option value="blue">Blue</option><option value="purple">Purple</option><option value="teal">Teal</option><option value="green">Green</option><option value="viridis">Yellow to purple (colorblind-safe)</option><option value="cividis">Yellow to navy (colorblind-safe)</option><option value="own">Pick your own…</option></select><input type="color" id="pcolor" value="#7b3294" aria-label="Your color for the highest values" hidden></div>
         <div id="legend-bar"></div>
       </div>
       <div class="zoomhint">
@@ -306,13 +311,17 @@ th { font-size: 0.6875rem; letter-spacing: .07em; text-transform: uppercase; col
 
 <footer class="foot">
   <div class="in">
-    <a href="https://ids.wisc.edu/" target="_blank" rel="noopener"><img src="assets/ids-logo-reverse.png" alt="Institute for Diversity Science, University of Wisconsin–Madison (opens in a new tab)" width="546" height="120"></a>
-    <div>
-      <h2>Wisconsin Diversity Opinion Maps</h2>
-      <p>Survey estimates from the <a href="https://ids.wisc.edu/wisdom/" target="_blank" rel="noopener">Institute for Diversity Science</a>. Outside county measures come from the public sources named under each map.</p>
-      <p class="fine">Preview build for review by the WISDOM team. Not yet an official page of the Institute or of UW–Madison.</p>
+    <div class="fbrand">
+      <a href="https://ids.wisc.edu/" target="_blank" rel="noopener"><img src="assets/ids-logo-reverse.png" alt="Institute for Diversity Science, University of Wisconsin–Madison (opens in a new tab)" width="546" height="120"></a>
+      <p><a href="https://www.wisconsin.edu/" target="_blank" rel="noopener">Part of the Universities of Wisconsin<span class="sr-only"> (opens in a new tab)</span></a></p>
+    </div>
+    <div class="contact">
+      <h2>Contact Us</h2>
+      <p>Institute for Diversity Science<br>University of Wisconsin–Madison<br>1300 University Avenue #5780<br>Madison, WI 53706<br><a href="mailto:admin.ids@wisc.edu">Email us</a></p>
     </div>
   </div>
+  <p class="fine">Website feedback, questions or accessibility issues: <a href="mailto:admin.ids@wisc.edu">admin.ids@wisc.edu</a> | Learn more about <a href="https://www.wisc.edu/accessibility/" target="_blank" rel="noopener">accessibility at UW–Madison<span class="sr-only"> (opens in a new tab)</span></a>.</p>
+  <p class="fine">Survey estimates from the <a href="https://ids.wisc.edu/wisdom/" target="_blank" rel="noopener">Wisconsin Diversity Opinion Maps<span class="sr-only"> (opens in a new tab)</span></a>. Outside county measures come from the public sources named under each map.</p>
 </footer>
 
 <dialog class="pop" id="cs-dialog" aria-labelledby="cs-dh">
@@ -437,14 +446,27 @@ const Stats = (() => {
 /*STATS-END*/
 
 // ---------------------------------------------------------------- state
-const S = { view: 'map', stype: 'all', geo: 'county', district: null, city: null, mapVar: 'discrim_minority', mapScale: 'seq', mapRange: 'full', fontScale: (() => { try { const v = +localStorage.getItem('wisdom-atlas-text'); return [1, 1.15, 1.3].includes(v) ? v : 1; } catch (e) { return 1; } })(), stateFilter: '', sel: '55025',
+const PALETTE_KEYS = ['blue', 'purple', 'teal', 'green', 'viridis', 'cividis', 'own'];
+const S = { view: 'map', stype: 'all', countyFirst: false,
+  ...(() => { try { const v = JSON.parse(localStorage.getItem('wisdom-atlas-colors')); if (v && PALETTE_KEYS.includes(v.palette) && /^#[0-9a-f]{6}$/i.test(v.pcolor)) return { palette: v.palette, pcolor: v.pcolor }; } catch (e) {} return { palette: 'blue', pcolor: '#7b3294' }; })(), geo: 'county', district: null, city: null, mapVar: 'discrim_minority', mapScale: 'seq', mapRange: 'full', fontScale: (() => { try { const v = +localStorage.getItem('wisdom-atlas-text'); return [1, 1.15, 1.3].includes(v) ? v : 1; } catch (e) { return 1; } })(), stateFilter: '', sel: '55025',
   x: 'reduce_health_disparities', y: 'le_gap_bw', method: 'pearson', weight: true, fe: false,
   controls: ['trump24', 'ba_plus', 'pct_nhwhite', 'density', 'med_income'], plot: 'raw', mmode: 'simple', mcols: 'outside' };
 const D = {}, VAR = new Map(), GROUP = new Map();
 let CAT, TOPO, MAP;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const SEQ = ['#dbe9fb', '#b7d3f6', '#86b6ef', '#5598e7', '#2a78d6', '#1c5cab', '#104281', '#0b2f5e'];
+// map colors, light (low) to dark (high); the two colorblind-safe ones are viridis and cividis, flipped so darker still means higher
+const PALETTE = {
+  blue: () => ['#dbe9fb', '#b7d3f6', '#86b6ef', '#5598e7', '#2a78d6', '#1c5cab', '#104281', '#0b2f5e'],
+  purple: () => d3.quantize(t => d3.interpolatePurples(0.15 + 0.85 * t), 8),
+  teal: () => d3.quantize(t => d3.interpolatePuBuGn(0.15 + 0.85 * t), 8),
+  green: () => d3.quantize(t => d3.interpolateGreens(0.15 + 0.85 * t), 8),
+  viridis: () => d3.quantize(t => d3.interpolateViridis(1 - t), 8),
+  cividis: () => d3.quantize(t => d3.interpolateCividis(1 - t), 8),
+  own: c => d3.quantize(d3.piecewise(d3.interpolateLab, ['#eef1f4', c, d3.color(c).darker(1.3).formatHex()]), 8),
+};
+let SEQ = PALETTE[S.palette](S.pcolor);
+function setPalette() { SEQ = PALETTE[S.palette](S.pcolor); }
 const NODATA = '#e4e6e3';
 const rColor = d3.scaleLinear().domain([-1, -0.5, 0, 0.5, 1]).range(['#8f1f1f', '#e58a85', '#eeeeea', '#86b6ef', '#154a8c']).clamp(true);
 
@@ -516,9 +538,8 @@ function applyFont() { document.documentElement.style.fontSize = (100 * S.fontSc
 
 // ---------------------------------------------------------------- tooltip
 const tip = $('#tip');
-function showTip(e, html) { tipFor = null; tip.innerHTML = html; tip.style.display = 'block'; const r = tip.getBoundingClientRect(); let x = e.clientX + 14, y = e.clientY + 14; if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 12; if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 12; tip.style.left = Math.max(4, x) + 'px'; tip.style.top = Math.max(4, y) + 'px'; }
-function hideTip() { tip.style.display = 'none'; tipFor = null; }
-let tipFor = null;   // the district list's i button the box belongs to, if any
+function showTip(e, html) { tip.innerHTML = html; tip.style.display = 'block'; const r = tip.getBoundingClientRect(); let x = e.clientX + 14, y = e.clientY + 14; if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 12; if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 12; tip.style.left = Math.max(4, x) + 'px'; tip.style.top = Math.max(4, y) + 'px'; }
+function hideTip() { tip.style.display = 'none'; }
 
 // ---------------------------------------------------------------- map
 function initMap() {
@@ -561,6 +582,7 @@ function mapColor() {
   // Absolute = 0% to 100% for survey items, lowest to highest otherwise; Relative = only the values on the map (2nd to 98th percentile)
   const full = S.mapRange === 'full';
   const lo = full ? (m.unit === '%' ? 0 : s[0]) : d3.quantileSorted(s, 0.02), hi = full ? (m.unit === '%' ? 100 : s[s.length - 1]) : d3.quantileSorted(s, 0.98);
+  // 'div' (Gap from U.S.: red above the U.S. figure, blue below) has no button for now; Randy asked to hide it, Dec 29
   if (S.mapScale === 'div') {
     let c = m.nat != null ? m.nat : wmeanOf(k); if (m.log) c = Math.log10(c);
     const h = Math.max(Math.abs(hi - c), Math.abs(c - lo)) || 1;
@@ -787,27 +809,28 @@ function pickDistrict(id) {
 }
 function renderDistrict(d) {
   const box = $('#district');
+  $('.rail.r').classList.toggle('dfirst', !!d && !S.countyFirst);
   if (!d) { box.hidden = true; box.innerHTML = ''; return; }
   box.dataset.d = d.id;
   const C = D.county, k = S.mapVar, m = VAR.get(k), part = d.c.filter(c => c[1] < 0.99).length;
   const word = m.unit === '%' ? 'Percent' : 'Value';
   box.hidden = false;
   box.innerHTML = `<section class="dist" aria-labelledby="dist-h">
-    <span class="dk">Congressional district · ${esc(SEARCH.vintage)}</span>
+    <div class="dtop"><span class="dk">Congressional district · ${esc(SEARCH.vintage)}</span><button class="linkbtn" id="dist-swap">${S.countyFirst ? 'Show the district first' : 'Show the county first'}</button></div>
     <h2 class="pname" id="dist-h">${esc(distName(d))}</h2>
     <p class="hint">${d.c.length === 1 ? 'One county' : d.c.length + ' counties'}${part ? `, ${part === d.c.length ? (part === 1 ? 'only partly' : 'all only partly') : part + ' of them only partly'}` : ''}. Pick a county to see its numbers.</p>
     <div class="dtw"><table class="cmpt"><caption>Counties in this district</caption>
       <thead><tr><th scope="col">County</th><th scope="col" class="n">${word}</th></tr></thead>
-      <tbody>${d.c.map(([f, share]) => { const i = C.idx.get(f); return `<tr${f === S.sel ? ' class="me"' : ''}><td><button data-c="${f}"${f === S.sel ? ' aria-current="true"' : ''}>${esc(C.name[i])}</button></td><td class="n">${fmt(C.v[k][i], m)}${share < 0.99 ? ` ${((t) => `<button class="info" data-tip="${t}" aria-label="${t}">i</button>`)(`${share < 0.01 ? 'Under 1' : Math.round(100 * share)}% of ${esc(C.name[i])}'s land is in this district.`)}` : ''}</td></tr>`; }).join('')}</tbody>
+      <tbody>${d.c.map(([f, share]) => { const i = C.idx.get(f); return `<tr${f === S.sel ? ' class="me"' : ''}><td><button data-c="${f}"${f === S.sel ? ' aria-current="true"' : ''}>${esc(C.name[i])}${share < 0.99 ? '<span class="part">(partly)</span>' : ''}</button></td><td class="n">${fmt(C.v[k][i], m)}</td></tr>`; }).join('')}</tbody>
     </table></div>
-    <p class="note">An <b>i</b> marks a county only partly in the district: point at it or tap it to see how much of the county's land (not its people) is inside. There is no single WISDOM value for a district yet: combining county estimates, especially for counties split between districts, is still being worked out. District lines are those of the ${esc(SEARCH.vintage)}; some states redrew their districts for the 2026 election.</p>
+    <p class="note">"Partly" marks a county that is only partly inside the district. There is no single WISDOM value for a district yet: combining county estimates, especially for counties split between districts, is still being worked out. District lines are those of the ${esc(SEARCH.vintage)}; some states redrew their districts for the 2026 election.</p>
     <div><button class="btn" id="dist-clear">Clear district</button></div>
   </section>`;
 }
 
 // ---------------------------------------------------------------- shared controls + routing
 function syncControls() {
-  [['#geo', 'geo'], ['#mapscale', 'mapScale'], ['#maprange', 'mapRange']].forEach(([id, k]) => segSync(id, k));
+  [['#geo', 'geo'], ['#maprange', 'mapRange']].forEach(([id, k]) => segSync(id, k));
   $('#fsize').querySelectorAll('button').forEach(b => { const on = +b.dataset.v === S.fontScale; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
   $('#mapvar').value = S.mapVar; $('#statefilter').value = S.stateFilter;
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + S.view));
@@ -842,7 +865,11 @@ let ACTS = 0;
 const smooth = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 function wire() {
   $('#geo').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setGeo(b.dataset.v); render(); } });
-  segInit('#mapscale', 'mapScale'); segInit('#maprange', 'mapRange');
+  segInit('#maprange', 'mapRange');
+  const saveColors = () => { setPalette(); try { localStorage.setItem('wisdom-atlas-colors', JSON.stringify({ palette: S.palette, pcolor: S.pcolor })); } catch (err) {} $('#pcolor').hidden = S.palette !== 'own'; render(); };
+  $('#palette').value = S.palette; $('#pcolor').value = S.pcolor; $('#pcolor').hidden = S.palette !== 'own';
+  $('#palette').addEventListener('change', e => { S.palette = e.target.value; saveColors(); });
+  $('#pcolor').addEventListener('input', e => { S.pcolor = e.target.value; saveColors(); });
   const dlg = $('#cs-dialog');
   $('#cs-help').addEventListener('click', () => dlg.showModal());
   $('#cs-close').addEventListener('click', () => dlg.close());
@@ -854,11 +881,12 @@ function wire() {
   // after a pick, focus goes back to the box; on narrow screens the map is scrolled into view so the change shows
   const choose = r => { closeSearch(); r.act(); srch.focus({ preventScroll: true }); if (narrow()) $('.mapwrap').scrollIntoView({ block: 'start', behavior: smooth() }); };
   const HINT = {
-    all: ['County, city, state or district', 'For example Dane County, Berkeley, Ohio or WI-2 (a congressional district).'],
-    County: ['County name', 'For example Dane County or Cook, IL.'],
-    City: ['City or town name', 'For example Berkeley, CA or Madison.'],
-    State: ['State name', 'For example Ohio or WI.'],
-    District: ['District or state', 'For example WI-2, or a state such as Ohio to list its districts.'],
+    // examples go shortest first, then the fuller form, in the order city, county, district, state
+    all: ['City, county, district or state', 'For example Berkeley, Dane County, WI-2 (a congressional district) or Wisconsin.'],
+    City: ['City or town name', 'For example Berkeley or Berkeley, CA.'],
+    County: ['County name', 'For example Dane or Dane County, WI.'],
+    District: ['District or state', 'For example WI-2 or Wisconsin 2, or WI to list all of its districts.'],
+    State: ['State name', 'For example WI or Wisconsin.'],
   };
   const setType = () => { segSync('#stype', 'stype'); srch.placeholder = HINT[S.stype][0]; $('#search-h').textContent = HINT[S.stype][1]; };
   setType();
@@ -896,33 +924,17 @@ function wire() {
     if (e.key === 'ArrowUp') { e.preventDefault(); (j > 0 ? bs[j - 1] : srch).focus(); }
     if (e.key === 'Escape') { closeSearch(); srch.focus(); }
   });
-  // the share shows in a small box just above the i, lined up with its right edge
-  const infoTip = b => {
-    tipFor = b; tip.textContent = b.dataset.tip; tip.style.left = '0px'; tip.style.display = 'block';
-    const r = b.getBoundingClientRect(), t = tip.getBoundingClientRect();
-    tip.style.left = Math.max(4, r.right - t.width) + 'px'; tip.style.top = (r.top - t.height - 6 < 4 ? r.bottom + 6 : r.top - t.height - 6) + 'px';
-  };
-  // on scroll the box follows its i (keyboard focus can scroll the page); a map tooltip just closes
-  addEventListener('scroll', () => { if (tipFor && tipFor.isConnected && tip.style.display === 'block' && tipFor.getBoundingClientRect().bottom > 0) infoTip(tipFor); else hideTip(); }, { passive: true });
-  $('#district').addEventListener('pointerover', e => { const b = e.target.closest('button.info'); if (b) infoTip(b); });
-  // leaving an i: go back to the focused i's box if there is one, else close
-  $('#district').addEventListener('pointerout', e => { if (!e.target.closest('button.info')) return; const f = !tipClosed && document.activeElement?.closest?.('#district button.info'); if (f && f.getBoundingClientRect().bottom > 0) infoTip(f); else hideTip(); });
-  // Escape closes it, and so does a tap anywhere else (iPhones do not focus a tapped button)
-  let tipClosed = false;   // Escape closed the focused i's box: keep it closed until focus moves
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && tipFor) { hideTip(); tipClosed = true; } });
-  document.addEventListener('pointerdown', e => { if (tipFor && !e.target.closest('button.info')) hideTip(); });
-  $('#district').addEventListener('focusin', e => { tipClosed = false; const b = e.target.closest('button.info'); if (b) infoTip(b); });
-  $('#district').addEventListener('focusout', e => { if (e.target.closest('button.info')) hideTip(); });
   $('#district').addEventListener('click', e => {
-    const ib = e.target.closest('button.info'); if (ib) { infoTip(ib); return; }
+    if (e.target.closest('#dist-swap')) { S.countyFirst = !S.countyFirst; render(); $('#dist-swap').focus(); return; }
     if (e.target.closest('#dist-clear')) { S.district = null; MAP.zoomTo(null); render(); srch.focus(); return; }
     const b = e.target.closest('button[data-c]');
     if (b) {
       S.sel = b.dataset.c; S.city = null; render();
       const nb = $(`#district button[data-c="${S.sel}"]`);
       nb?.focus({ preventScroll: true });
-      // the county's numbers sit above the list: on narrow screens scroll up to them, on wide screens only if they are out of sight
-      if (narrow() || $('#profile .cmpt').getBoundingClientRect().top < 0) $('#profile').scrollIntoView({ block: 'start', behavior: smooth() });
+      // on narrow screens scroll to the county's numbers; on wide screens only if they are out of sight
+      const t = $('#profile .cmpt').getBoundingClientRect();
+      if (narrow() || t.top < 0 || t.bottom > innerHeight) $('#profile').scrollIntoView({ block: 'start', behavior: smooth() });
     }
   });
   $('#copyclose').addEventListener('click', () => $('#copybox').style.display = 'none');

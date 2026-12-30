@@ -27,12 +27,11 @@ body { display: block; }
 /* masthead */
 .masthead { flex: none; display: flex; align-items: center; gap: 18px; padding: 10px 24px; background: #fff; border-bottom: 1px solid #e4e4e4; }
 .masthead .logo { display: block; line-height: 0; }
-.masthead .logo img { height: 46px; width: auto; }
+.masthead .logo img { height: 64px; width: auto; }
 .masthead .title { border-left: 1px solid #d8d8d8; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }
 .masthead .title b { font: 700 1.25rem/1.1 var(--font-display); color: #282728; letter-spacing: -0.01em; }
 .masthead .title span { font-size: 0.8125rem; color: #494949; }
 .masthead .sp { flex: 1; }
-.masthead .preview { font-size: 0.6875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #494949; border: 1px solid #b5b5b5; padding: 3px 8px; border-radius: 3px; white-space: nowrap; }
 
 /* red section bar: the eight WISDOM tabs on the left, page controls on the right */
 .tabbar { flex: none; display: flex; align-items: center; gap: 16px; padding: 0 16px 0 12px; background: var(--uw-red); color: #fff; min-height: 50px; }
@@ -40,7 +39,6 @@ body { display: block; }
 .tabs a { color: #fff; text-decoration: none; font: 600 0.9375rem/1 var(--font-display); padding: 17px 12px 14px; border-bottom: 3px solid transparent; white-space: nowrap; }
 .tabs a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .tabs a[aria-current="page"] { background: #fff; color: var(--uw-red); border-bottom-color: #fff; }
-.tabs a .ext { font-size: 0.75em; margin-left: 3px; opacity: .85; }
 .tabbar .sp { flex: 1; }
 .tabbar :focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 .tabs a[aria-current]:focus-visible, .tabbar .seg button.on:focus-visible { outline-color: var(--uw-red); }
@@ -59,14 +57,15 @@ body { display: block; }
 .support .give:hover { background: #f7f7f7; text-decoration: underline; }
 .support :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
-/* footer */
-.foot { background: #282728; color: #e4e4e4; padding: 34px 24px 40px; font-size: 0.875rem; }
-.foot .in { max-width: 1060px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: flex-start; }
-.foot img { height: 44px; width: auto; }
-.foot h2 { font: 700 1rem/1.2 var(--font-display); color: #fff; margin: 0 0 8px; }
-.foot p { margin: 0 0 4px; max-width: 46em; }
+/* footer, laid out like the institute's own site footer (text, not an image) */
+.foot { background: #282728; color: #e4e4e4; padding: 40px 24px 34px; font-size: 0.9375rem; }
+.foot .in { max-width: 760px; margin: 0 auto 28px; display: flex; flex-wrap: wrap; justify-content: center; gap: 28px 64px; }
+.foot .fbrand { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.foot img { height: 64px; width: auto; }
+.foot h2 { font: 700 1.125rem/1.2 var(--font-display); color: #fff; margin: 0 0 10px; }
+.foot p { margin: 0; line-height: 1.45; }
 .foot a { color: #fff; }
-.foot .fine { color: #c7c7c7; font-size: 0.8125rem; }
+.foot .fine { color: #c7c7c7; font-size: 0.8125rem; text-align: center; max-width: 900px; margin: 6px auto 0; }
 
 /* "What is this?" pop-up */
 dialog.pop { max-width: 440px; border: 0; border-radius: 10px; padding: 22px 24px 18px; box-shadow: 0 12px 40px #0000004d; color: #282728; }
@@ -87,7 +86,7 @@ dialog.pop .row { justify-content: flex-end; margin-top: 6px; }
 @media (max-width: 760px) {
   .screen { height: auto; min-height: 0; display: block; }
   .masthead { flex-wrap: wrap; padding: 10px 14px; gap: 10px 14px; }
-  .masthead .logo img { height: 36px; }
+  .masthead .logo img { height: 48px; }
   .masthead .title { border-left: 0; padding-left: 0; width: 100%; order: 3; }
   .tabbar { flex-wrap: wrap; padding: 6px 10px 10px; gap: 8px 12px; }
   .tabs { width: 100%; min-width: 0; }

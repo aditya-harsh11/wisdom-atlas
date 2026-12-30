@@ -42,6 +42,20 @@ server.listen(0, async () => {
     check(await p.getAttribute('.support .give', 'href') === 'https://secure.supportuw.org/give/?id=105195a6-a57c-488c-af39-29520fec9bf0', 'donate button links to the same UW Foundation page as IDS');
     check(await p.getAttribute('.rail.r a.cta', 'href') === 'explore.html' && await p.evaluate(() => getComputedStyle(document.querySelector('.cta')).backgroundColor) === 'rgb(197, 5, 12)', 'red Explore associations button sits in the right panel');
     check(await p.locator('#rank-hi, #rank-lo').count() === 0, 'no highest and lowest lists');
+    check(await p.locator('#mapscale').count() === 0 && !/Gap from U\.S\./.test(await p.textContent('#v-map')), 'no Gap from U.S. option');
+    check(await p.locator('.tabs .ext, .masthead .preview').count() === 0 && !/[↗]/.test(await p.textContent('.tabbar')) && !/preview/i.test(await p.textContent('body')), 'no arrows on the tabs and no "preview" labels');
+    check(/1300 University Avenue/.test(await p.textContent('.foot')) && /Part of the Universities of Wisconsin/.test(await p.textContent('.foot')), 'footer has the institute contact block like the IDS site');
+    const ms = await p.evaluate(async () => { const sel = document.querySelector('#mapvar'), out = new Set(), keep = sel.value;
+      for (const o of [...sel.options].slice(0, 30)) { sel.value = o.value; sel.dispatchEvent(new Event('change')); out.add(Math.round(document.querySelector('#map').getBoundingClientRect().height)); }
+      sel.value = keep; sel.dispatchEvent(new Event('change')); return out.size; });
+    check(ms === 1, 'the map keeps its size when the measure changes');
+    const c0 = await p.evaluate(() => document.querySelector('#map path.c').getAttribute('fill'));
+    await p.selectOption('#palette', 'viridis'); await p.waitForTimeout(200);
+    const c1 = await p.evaluate(() => document.querySelector('#map path.c').getAttribute('fill'));
+    await p.selectOption('#palette', 'own'); await p.waitForTimeout(100);
+    const own = await p.isVisible('#pcolor');
+    await p.selectOption('#palette', 'blue'); await p.waitForTimeout(100);
+    check(c0 !== c1 && own && !(await p.isVisible('#pcolor')), 'Colors changes the map palette; "Pick your own" shows a color picker');
     check((await innerScrollers(p)).length === 0, 'map page has one scrollbar: the side panels do not scroll on their own');
     check(await p.evaluate(() => [...document.querySelectorAll('.view')].map(v => v.id).join()) === 'v-map', 'map is the only view');
 
@@ -89,11 +103,13 @@ server.listen(0, async () => {
       out: document.querySelectorAll('#map path.c.out').length, outline: !!document.querySelector('#map .cdo')?.getAttribute('d') }));
     check(dist.h === "Wisconsin's 2nd district" && dist.rows === 6, 'district search lists the district and its 6 counties');
     check(dist.out === 3144 - 6 && dist.outline, 'district fades the other counties and draws its outline');
-    const info = await p.evaluate(() => ({ n: document.querySelectorAll('#district button.info').length, txt: /of its land/.test(document.querySelector('#district tbody').textContent) }));
-    await p.hover('#district button.info >> nth=0'); await p.waitForTimeout(150);
-    check(info.n > 0 && !info.txt && /% of .+'s land is in this district\./.test(await p.textContent('#tip')) && await p.isVisible('#tip'), 'land shares sit behind an i that shows them in a small box');
-    await p.focus('#district button.info >> nth=0'); await p.keyboard.press('Escape'); await p.waitForTimeout(100);
-    check(!(await p.isVisible('#tip')), 'Escape closes the land-share box');
+    const dl = await p.evaluate(() => ({ info: document.querySelectorAll('#district button.info').length, part: [...document.querySelectorAll('#district .part')].map(e => e.closest('button').dataset.c).sort().join(),
+      first: [...document.querySelector('.rail.r').children].filter(e => !e.hidden).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0].id }));
+    check(dl.info === 0 && dl.part === '55105,55111', 'no info boxes; Rock and Sauk are marked "partly"');
+    check(dl.first === 'district', 'a picked district shows above the county');
+    await p.click('#dist-swap'); await p.waitForTimeout(200);
+    check(await p.evaluate(() => document.querySelector('#profile').getBoundingClientRect().top < document.querySelector('#district').getBoundingClientRect().top), '"Show the county first" puts the county on top');
+    await p.click('#dist-swap'); await p.waitForTimeout(200);
     await p.click('#district button[data-c="55105"]'); await p.waitForTimeout(300);
     check((await p.textContent('#profile .pname')).startsWith('Rock County'), 'clicking a county in the district list selects it');
     await p.click('#dist-clear'); await p.waitForTimeout(300);
@@ -115,7 +131,7 @@ server.listen(0, async () => {
     await p.focus('#stype button[data-v="city"], #stype button[data-v="City"]'); await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Tab');
     const ring = await p.evaluate(() => { const b = document.activeElement, cs = getComputedStyle(b); return b.closest('#stype') && cs.outlineStyle !== 'none' && parseFloat(cs.outlineOffset) < 0; });
     check(ring, 'a focused type button shows its focus ring inside the button');
-    check(await p.getAttribute('#stype button[data-v="all"]', 'aria-pressed') === 'true' && (await p.getAttribute('#search', 'placeholder')).startsWith('County, city'), 'All is back on after picking it');
+    check(await p.getAttribute('#stype button[data-v="all"]', 'aria-pressed') === 'true' && (await p.getAttribute('#search', 'placeholder')).startsWith('City, county'), 'All is back on after picking it');
     await p.fill('#search', '');
     await p.click('#geo button[data-v="state"]'); await p.waitForTimeout(300);
     check(await p.locator('#map path.s').count() > 50, 'state view draws states');
@@ -147,6 +163,16 @@ server.listen(0, async () => {
     check(await p.locator('#scatter circle').count() > 3000, 'scatterplot shows more than 3,000 counties by default');
     check(await p.locator('#scatter .fit').count() === 1, 'scatterplot draws a best-fit line');
     check(await p.locator('.tabs a').count() === 8 && await p.locator('.support .give').count() === 1, 'explore page has the same tabs and donate box');
+    check(await p.locator('#outliers').count() === 0 && !/Places off the pattern/.test(await p.textContent('body')), 'no "Places off the pattern" comparison');
+    check(await p.getAttribute('#plotmode button[data-v="adj"]', 'aria-pressed') === 'true', 'with controls held constant the plot starts on After adjustment');
+    const tick = on => p.evaluate(on => [...document.querySelectorAll('#controls input')].filter(b => b.checked !== on).forEach(b => b.click()), on);
+    await tick(false);
+    await p.waitForTimeout(300);
+    const rawNow = await p.getAttribute('#plotmode button[data-v="raw"]', 'aria-pressed') === 'true';
+    await p.evaluate(() => document.querySelector('#controls input').click()); await p.waitForTimeout(300);
+    check(rawNow && await p.getAttribute('#plotmode button[data-v="adj"]', 'aria-pressed') === 'true', 'holding nothing shows raw values; holding something again switches to adjusted');
+    await tick(true);
+    await p.waitForTimeout(300);
     check((await innerScrollers(p)).length === 0, 'explore page has one scrollbar: the side panels do not scroll on their own');
     check(await p.locator('.caveat').count() === 0, 'explore page has no "read before quoting" banner');
     check(await p.evaluate(() => ['svi', 'nri_risk', 'heat_risk', 'jail_rate', 'overdose'].every(k => document.querySelector(`#xvar option[value="${k}"]`))), 'new measures (vulnerability, climate, jail, overdose) can be picked');
