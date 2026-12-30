@@ -159,7 +159,11 @@ state = acs_measures(state_counts)
 # ---------------------------------------------------------------- 2024 presidential vote
 e = pd.read_csv(f"{RAW}/elec2024.csv", dtype={"county_fips": str})
 e["sf"] = e["county_fips"].str[:2]
-ec = e.set_index("county_fips")
+# the file lists Alaska by state house district and D.C. by ward under made-up county codes: drop Alaska,
+# and add D.C.'s wards up into its one county
+ec = e[~e["sf"].isin(["02", "11"])].set_index("county_fips")
+dc = e[e["sf"] == "11"][["votes_gop", "votes_dem", "total_votes"]].sum()
+ec = pd.concat([ec, pd.DataFrame([dc], index=pd.Index(["11001"], name="county_fips"))])
 county["trump24"] = (100 * ec["votes_gop"] / ec["total_votes"]).reindex(base.index)
 county["dem24"] = (100 * ec["votes_dem"] / ec["total_votes"]).reindex(base.index)
 es = e.groupby("sf")[["votes_gop", "votes_dem", "total_votes"]].sum()

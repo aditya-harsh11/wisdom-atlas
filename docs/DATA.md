@@ -71,8 +71,8 @@ The site shows the share of adults estimated to agree, answer yes, or (for the s
 
 | Key | Measure | Group | Unit | Source | Counties | Definition |
 | --- | --- | --- | --- | --- | --- | --- |
-| `trump24` | Trump vote share, 2024 | Politics and demographics | % | Election returns | 3,116 | Share of all presidential votes cast for Donald Trump in 2024. |
-| `dem24` | Harris (Democratic) vote share, 2024 | Politics and demographics | % | Election returns | 3,116 | Share of all presidential votes cast for Kamala Harris, the Democratic candidate, in 2024. |
+| `trump24` | Trump vote share, 2024 | Politics and demographics | % | Election returns | 3,113 | Share of all presidential votes cast for Donald Trump in 2024. |
+| `dem24` | Harris (Democratic) vote share, 2024 | Politics and demographics | % | Election returns | 3,113 | Share of all presidential votes cast for Kamala Harris, the Democratic candidate, in 2024. |
 | `ba_plus` | Adults with a bachelor's degree | Politics and demographics | % | ACS | 3,144 | Share of adults 25 and older with a bachelor's degree or higher. |
 | `med_income` | Median household income | Politics and demographics | $ | ACS | 3,143 | Median household income in the past 12 months. |
 | `poverty` | Poverty rate | Politics and demographics | % | ACS | 3,144 | Share of people below the federal poverty line. |
@@ -146,7 +146,7 @@ The site shows the share of adults estimated to agree, answer yes, or (for the s
 
 ## Known gaps and quirks
 
-- **Alaska has no vote share.** Alaska reports presidential results by election district, not borough.
+- **Alaska has no vote share.** Alaska reports presidential results by election district, not borough. D.C.'s wards are added up into its one county.
 - **Connecticut is missing from the Social Capital Atlas and Opportunity Atlas measures.** Both use older county boundaries; the WISDOM estimates and the Census files use Connecticut's newer planning regions.
 - **Race-specific health measures are suppressed in small counties** by County Health Rankings, so the White–Black and Black-to-White measures cover 1,267 to 1,767 counties.
 - **Police measures.** Of 10,430 fatal police shootings in the Washington Post database for 2015–2024, 9,609 were placed in a county, by coordinates where given and otherwise by county name. Black over-representation is shown only where at least 10 deaths have a known race: 177 counties.

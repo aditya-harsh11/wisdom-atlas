@@ -583,7 +583,7 @@ function spec(xk, yk, simple) {
 const MIRROR = { dem24: 'trump24', trump24: 'dem24' };
 const onAxis = (k, xk, yk) => k === xk || k === yk || MIRROR[xk] === k || MIRROR[yk] === k;
 const activeControls = (xk, yk) => S.controls.filter(k => !onAxis(k, xk, yk));
-const adjustedOn = () => activeControls(S.x, S.y).length > 0 || (S.fe && S.geo === 'county') || S.method === 'spearman' || S.weight;
+const adjustedOn = () => S.controls.length > 0 || (S.fe && S.geo === 'county') || S.method === 'spearman' || S.weight;
 
 // ---------------------------------------------------------------- pickers
 function fillSelect(sel, value) {

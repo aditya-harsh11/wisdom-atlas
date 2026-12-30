@@ -1,7 +1,7 @@
 {
  "built": "2026-12-30",
  "r2": {
-  "min": 0.487,
+  "min": 0.488,
   "median": 0.939,
   "max": 0.974
  },
@@ -502,7 +502,7 @@
    "src": "vote",
    "desc": "Share of all presidential votes cast for Donald Trump in 2024.",
    "us": 49.9115,
-   "n": 3116
+   "n": 3113
   },
   {
    "key": "dem24",
@@ -513,7 +513,7 @@
    "src": "vote",
    "desc": "Share of all presidential votes cast for Kamala Harris, the Democratic candidate, in 2024.",
    "us": 48.434,
-   "n": 3116
+   "n": 3113
   },
   {
    "key": "ba_plus",
