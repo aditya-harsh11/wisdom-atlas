@@ -85,7 +85,7 @@ legend { padding: 0; }
 .zoomhint { position: absolute; right: 12px; bottom: 12px; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; }
 .cs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .cs-l { font-size: 0.6875rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
-#palette { font-size: 0.75rem; padding: 2px 4px; max-width: 220px; }
+#palette { font-size: 0.75rem; padding: 2px 4px; max-width: 180px; }
 #pcolor { width: 34px; height: 24px; padding: 0; border: 1px solid var(--rule); border-radius: 4px; background: none; cursor: pointer; }
 .linkbtn { all: unset; cursor: pointer; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; font-size: 0.75rem; }
 .linkbtn:hover { color: var(--ink); }
@@ -326,7 +326,7 @@ th { font-size: 0.6875rem; letter-spacing: .07em; text-transform: uppercase; col
 
 <dialog class="pop" id="cs-dialog" aria-labelledby="cs-dh">
   <h2 id="cs-dh">Absolute or relative colors?</h2>
-  <p><b>Absolute</b> uses one fixed scale from 0% to 100%, so maps of different questions can be compared. <b>Relative</b> stretches the colors over only the values on this map, so differences between places are easier to see.</p>
+  <p><b>Absolute</b> uses one fixed scale from 0% to 100% for the survey questions, so maps of different questions can be compared; other measures run from 0 (or their lowest value) to their highest county. <b>Relative</b> stretches the colors over only the values on this map, so differences between places are easier to see.</p>
   <div class="row"><button class="btn" id="cs-close">Close</button></div>
 </dialog>
 
@@ -581,7 +581,8 @@ function mapColor() {
   const k = S.mapVar, a = sv(k), s = Float64Array.from(a).filter(isFinite).sort(), m = VAR.get(k);
   // Absolute = 0% to 100% for survey items, lowest to highest otherwise; Relative = only the values on the map (2nd to 98th percentile)
   const full = S.mapRange === 'full';
-  const lo = full ? (m.unit === '%' ? 0 : s[0]) : d3.quantileSorted(s, 0.02), hi = full ? (m.unit === '%' ? 100 : s[s.length - 1]) : d3.quantileSorted(s, 0.98);
+  // survey items use 0% to 100%; outside percentages start at 0 and run to their highest county, so rare groups do not look blank
+  const lo = full ? (m.unit === '%' ? 0 : s[0]) : d3.quantileSorted(s, 0.02), hi = full ? (m.unit === '%' && m.kind === 'wisdom' ? 100 : s[s.length - 1]) : d3.quantileSorted(s, 0.98);
   // 'div' (Gap from U.S.: red above the U.S. figure, blue below) has no button for now; Randy asked to hide it, Dec 29
   if (S.mapScale === 'div') {
     let c = m.nat != null ? m.nat : wmeanOf(k); if (m.log) c = Math.log10(c);
@@ -821,7 +822,7 @@ function renderDistrict(d) {
     <p class="hint">${d.c.length === 1 ? 'One county' : d.c.length + ' counties'}${part ? `, ${part === d.c.length ? (part === 1 ? 'only partly' : 'all only partly') : part + ' of them only partly'}` : ''}. Pick a county to see its numbers.</p>
     <div class="dtw"><table class="cmpt"><caption>Counties in this district</caption>
       <thead><tr><th scope="col">County</th><th scope="col" class="n">${word}</th></tr></thead>
-      <tbody>${d.c.map(([f, share]) => { const i = C.idx.get(f); return `<tr${f === S.sel ? ' class="me"' : ''}><td><button data-c="${f}"${f === S.sel ? ' aria-current="true"' : ''}>${esc(C.name[i])}${share < 0.99 ? '<span class="part">(partly)</span>' : ''}</button></td><td class="n">${fmt(C.v[k][i], m)}</td></tr>`; }).join('')}</tbody>
+      <tbody>${d.c.map(([f, share]) => { const i = C.idx.get(f); return `<tr${f === S.sel ? ' class="me"' : ''}><td><button data-c="${f}"${f === S.sel ? ' aria-current="true"' : ''}>${esc(C.name[i])}${share < 0.99 ? ' <span class="part">(partly)</span>' : ''}</button></td><td class="n">${fmt(C.v[k][i], m)}</td></tr>`; }).join('')}</tbody>
     </table></div>
     <p class="note">"Partly" marks a county that is only partly inside the district. There is no single WISDOM value for a district yet: combining county estimates, especially for counties split between districts, is still being worked out. District lines are those of the ${esc(SEARCH.vintage)}; some states redrew their districts for the 2026 election.</p>
     <div><button class="btn" id="dist-clear">Clear district</button></div>
@@ -932,9 +933,10 @@ function wire() {
       S.sel = b.dataset.c; S.city = null; render();
       const nb = $(`#district button[data-c="${S.sel}"]`);
       nb?.focus({ preventScroll: true });
-      // on narrow screens scroll to the county's numbers; on wide screens only if they are out of sight
+      // on narrow screens scroll to the county's numbers; on wide screens stay on the list (the row shows the value)
+      // unless the county is shown first and its numbers scrolled out of sight
       const t = $('#profile .cmpt').getBoundingClientRect();
-      if (narrow() || t.top < 0 || t.bottom > innerHeight) $('#profile').scrollIntoView({ block: 'start', behavior: smooth() });
+      if (narrow() || (S.countyFirst && t.top < 0)) $('#profile').scrollIntoView({ block: 'start', behavior: smooth() });
     }
   });
   $('#copyclose').addEventListener('click', () => $('#copybox').style.display = 'none');

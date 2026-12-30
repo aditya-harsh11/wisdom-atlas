@@ -316,7 +316,7 @@ th { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: v
  <div class="doc">
   <div class="stack" style="gap:14px">
     <h1>Where modeled opinion meets measured outcomes</h1>
-    <p>This is an unofficial proof of concept for the WISDOM correlation project. It joins the 25 county estimates published in the Wisconsin Diversity Opinion Maps with <span id="n-out"></span> outside measures of health, segregation, social capital, mobility and policing, and lets you test how they relate. It is not a product of the Institute for Diversity Science.</p>
+    <p>This page is for the WISDOM correlation project. It joins the 25 county estimates published in the Wisconsin Diversity Opinion Maps with <span id="n-out"></span> outside measures (politics and demographics, segregation, health, social capital, mobility, policing, vulnerability, climate, the history of slavery and lynching, racial bias and religion) and lets you test how they relate.</p>
   </div>
 
   <div class="warnbox stack">
@@ -577,9 +577,12 @@ function spec(xk, yk, simple) {
   if (simple) return {};
   const g = D[S.geo];
   return { method: S.method, w: S.weight ? g.pop : null, groups: (S.fe && S.geo === 'county') ? g.st : null,
-    controls: S.controls.filter(k => k !== xk && k !== yk).map(sv) };
+    controls: activeControls(xk, yk).map(sv) };
 }
-const activeControls = (xk, yk) => S.controls.filter(k => k !== xk && k !== yk);
+// Harris share is close to 100 minus Trump share, so holding one constant while the other is on an axis leaves only noise
+const MIRROR = { dem24: 'trump24', trump24: 'dem24' };
+const onAxis = (k, xk, yk) => k === xk || k === yk || MIRROR[xk] === k || MIRROR[yk] === k;
+const activeControls = (xk, yk) => S.controls.filter(k => !onAxis(k, xk, yk));
 const adjustedOn = () => S.controls.length > 0 || (S.fe && S.geo === 'county') || S.method === 'spearman' || S.weight;
 
 // ---------------------------------------------------------------- pickers
@@ -734,8 +737,8 @@ function renderCorrelate() {
     const shrink = Math.abs(R.r) < Math.abs(r0) - 0.05, flip = Math.sign(R.r) !== Math.sign(r0) && Math.abs(R.r) >= 0.1 && Math.abs(r0) >= 0.1;
     words += flip ? ` Under the current settings the sign flips to ${fr(R.r)}.` : shrink ? ` Under the current settings it shrinks to ${fr(R.r)}.` : Math.abs(R.r) > Math.abs(r0) + 0.05 ? ` Under the current settings it grows to ${fr(R.r)}.` : ` It holds at ${fr(R.r)} under the current settings.`;
   }
-  const dropped = S.controls.filter(k => k === S.x || k === S.y);
-  if (dropped.length) words += ` ${VAR.get(dropped[0]).label} is on an axis, so it is not held constant.`;
+  const dropped = S.controls.filter(k => onAxis(k, S.x, S.y));
+  if (dropped.length) words += ` ${VAR.get(dropped[0]).label} ${dropped[0] === S.x || dropped[0] === S.y ? 'is on an axis' : 'mirrors a measure on an axis'}, so it is not held constant.`;
   $('#r-words').textContent = words;
   $('#ladder').innerHTML = steps.map((s, j) => {
     const r = s.res.r, last = j === steps.length - 1, c = r >= 0 ? 'var(--pos)' : 'var(--neg)';
