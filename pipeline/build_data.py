@@ -315,8 +315,10 @@ ab = ab.groupby("fips").agg(pslave=("pslave1860", "first"), pop1860=("totpop1860
 county["slave1860"] = (100 * ab["pslave"]).reindex(base.index)
 sl = ab.dropna(subset=["pslave", "pop1860"]); sl = sl.assign(sf=sl.index.str[:2])
 state["slave1860"] = (100 * (sl["pslave"] * sl["pop1860"]).groupby(sl["sf"]).sum() / sl["pop1860"].groupby(sl["sf"]).sum()).reindex(state.index)
-# U.S. figures for measures where today's population is the wrong weight (the page shows these instead of its own average)
-US = {"slave1860": float(100 * (sl["pslave"] * sl["pop1860"]).sum() / sl["pop1860"].sum())}
+# U.S. figures for measures where today's population is the wrong weight (the page shows these instead of its own average);
+# vote shares are the national shares of all votes
+US = {"slave1860": float(100 * (sl["pslave"] * sl["pop1860"]).sum() / sl["pop1860"].sum()),
+      "trump24": float(100 * es["votes_gop"].sum() / es["total_votes"].sum()), "dem24": float(100 * es["votes_dem"].sum() / es["total_votes"].sum())}
 # lynchings: Tolnay-Beck counts (in the file above) for the 10 states it covers, Seguin & Rigby (2019) for the other 38
 # contiguous states; counties as they were at the time, so a few records fall in counties that no longer exist
 TB = {"01", "05", "12", "13", "21", "22", "28", "37", "45", "47"}
