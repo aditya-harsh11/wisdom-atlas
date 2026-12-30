@@ -463,7 +463,8 @@ const PALETTE = {
   green: () => d3.quantize(t => d3.interpolateGreens(0.15 + 0.85 * t), 8),
   viridis: () => d3.quantize(t => d3.interpolateViridis(1 - t), 8),
   cividis: () => d3.quantize(t => d3.interpolateCividis(1 - t), 8),
-  own: c => d3.quantize(d3.piecewise(d3.interpolateLab, ['#eef1f4', c, d3.color(c).darker(1.3).formatHex()]), 8),
+  // a picked color is kept between fairly light and fairly dark, so the scale still runs light to dark
+  own: c => { const h = d3.hcl(c); h.l = Math.max(30, Math.min(62, h.l)); const mid = h.formatHex(); return d3.quantize(d3.piecewise(d3.interpolateLab, ['#eef1f4', mid, d3.hcl(mid).darker(1.3).formatHex()]), 8); },
 };
 let SEQ = PALETTE[S.palette](S.pcolor);
 function setPalette() { SEQ = PALETTE[S.palette](S.pcolor); }
@@ -607,7 +608,7 @@ function renderMap() {
   // headline
   const src = CAT.sources[m.src] || { name: 'Your file', vintage: '' };
   $('#map-h').textContent = m.q || m.label;
-  const us = m.nat != null ? `<b>${fmt(m.nat, m)}</b> of U.S. adults agree` : `U.S. population-weighted average <b>${fmt(wmeanOf(k), m)}</b>`;
+  const us = m.nat != null ? `<b>${fmt(m.nat, m)}</b> of U.S. adults agree` : m.us != null ? `U.S. figure <b>${fmt(m.us, m)}</b>` : `U.S. population-weighted average <b>${fmt(wmeanOf(k), m)}</b>`;
   $('#map-sub').innerHTML = `${us} · ${esc(m.desc || '')} <span class="note">${esc(src.name)}${src.vintage ? ', ' + esc(src.vintage) : ''}.</span>`;
   // legend
   const back = v => m.log ? Math.pow(10, v) : v, stops = d3.range(0, 1.001, 0.1);
@@ -623,7 +624,7 @@ function renderProfile() {
   if (i == null) { box.innerHTML = `<p class="hint">Click a ${placeWord(1)} on the map to see its numbers.</p>`; return; }
   const k = S.mapVar, m = VAR.get(k), v = g.v[k][i], county = S.geo === 'county';
   const sti = county ? D.state.byAbbr.get(g.st[i]) : null;
-  const usv = m.nat != null ? m.nat : (() => { const c = D.county, a = c.v[k]; let t = 0, w = 0; for (let j = 0; j < c.n; j++) if (isFinite(a[j]) && c.pop[j] > 0) { t += a[j] * c.pop[j]; w += c.pop[j]; } return t / w; })();
+  const usv = m.nat != null ? m.nat : m.us != null ? m.us : (() => { const c = D.county, a = c.v[k]; let t = 0, w = 0; for (let j = 0; j < c.n; j++) if (isFinite(a[j]) && c.pop[j] > 0) { t += a[j] * c.pop[j]; w += c.pop[j]; } return t / w; })();
   const word = m.unit === '%' ? 'Percent' : 'Value';
   const c = S.city && county && S.city.county === S.sel ? S.city : null;
   const cityline = c ? `<p class="cityline"><b>${esc(c.name)}, ${esc(c.st)}</b> is ${!c.also.length ? '' : c.share > 0.5 ? 'mostly ' : 'partly '}in ${esc(g.name[i])}${c.also.length ? '; it also reaches into ' + c.also.map(f => esc(D.county.name[D.county.idx.get(f)])).join(', ') : ''}. WISDOM estimates are made for counties, so the numbers below are for the county.</p>` : '';

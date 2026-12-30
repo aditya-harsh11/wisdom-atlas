@@ -662,7 +662,7 @@ function renderMap() {
   // headline
   const src = CAT.sources[m.src] || { name: 'Your file', vintage: '' };
   $('#map-h').textContent = m.q || m.label;
-  const us = m.nat != null ? `<b>${fmt(m.nat, m)}</b> of U.S. adults agree` : `U.S. population-weighted average <b>${fmt(wmeanOf(k), m)}</b>`;
+  const us = m.nat != null ? `<b>${fmt(m.nat, m)}</b> of U.S. adults agree` : m.us != null ? `U.S. figure <b>${fmt(m.us, m)}</b>` : `U.S. population-weighted average <b>${fmt(wmeanOf(k), m)}</b>`;
   $('#map-sub').innerHTML = `${us} · ${esc(m.desc || '')} <span class="note">${esc(src.name)}${src.vintage ? ', ' + esc(src.vintage) : ''}.</span>`;
   // legend
   const back = v => m.log ? Math.pow(10, v) : v, stops = d3.range(0, 1.001, 0.1);

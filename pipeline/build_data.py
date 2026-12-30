@@ -315,6 +315,8 @@ ab = ab.groupby("fips").agg(pslave=("pslave1860", "first"), pop1860=("totpop1860
 county["slave1860"] = (100 * ab["pslave"]).reindex(base.index)
 sl = ab.dropna(subset=["pslave", "pop1860"]); sl = sl.assign(sf=sl.index.str[:2])
 state["slave1860"] = (100 * (sl["pslave"] * sl["pop1860"]).groupby(sl["sf"]).sum() / sl["pop1860"].groupby(sl["sf"]).sum()).reindex(state.index)
+# U.S. figures for measures where today's population is the wrong weight (the page shows these instead of its own average)
+US = {"slave1860": float(100 * (sl["pslave"] * sl["pop1860"]).sum() / sl["pop1860"].sum())}
 # lynchings: Tolnay-Beck counts (in the file above) for the 10 states it covers, Seguin & Rigby (2019) for the other 38
 # contiguous states; counties as they were at the time, so a few records fall in counties that no longer exist
 TB = {"01", "05", "12", "13", "21", "22", "28", "37", "45", "47"}
@@ -337,11 +339,13 @@ st_lyn = tb.groupby(tb.index.str[:2]).sum().add(sr_st.value_counts(), fill_value
 st_p10 = p10.groupby(p10.index.str[:2]).sum()
 in48 = state.index.isin(lower48.str[:2].unique())
 state["lynchings"] = (1e4 * st_lyn.reindex(state.index).fillna(0) / st_p10.reindex(state.index)).where(in48)
+US["lynchings"] = float(1e4 * (tb.sum() + len(sr)) / p10[p10.index.isin(lower48)].sum())
 print("lynchings", {"tolnay_beck": int(tb.sum()), "seguin_rigby": int(len(sr)), "not_placed": lyn_lost, "us_total": int(lyn.sum())})
 
 # ---------------------------------------------------------------- racial bias: Project Implicit, county averages
 # Primbs & Calanchini (2026); White respondents 2002–2024. Only counties with at least 100 respondents are shown.
-ia = pd.read_csv(f"{RAW}/iat_county.csv", dtype={"county_fips": str}).set_index("county_fips")
+ia = pd.read_csv(f"{RAW}/iat_county.csv", dtype={"county_fips": str})
+ia = ia[ia["county_fips"].str.fullmatch(r"\d{5}", na=False)].set_index("county_fips")   # drops the "NANA" row of respondents with no county
 ok = ia["n"] >= 100
 county["iat_race"] = ia["avg_IAT"].where(ok).reindex(base.index)
 county["explicit_race"] = ia["ExplicitBias"].where(ok).reindex(base.index)
@@ -349,6 +353,7 @@ iw = ia.assign(sf=ia.index.str[:2])
 for k, col in [("iat_race", "avg_IAT"), ("explicit_race", "ExplicitBias")]:
     q = iw.dropna(subset=[col])
     state[k] = ((q[col] * q["n"]).groupby(q["sf"]).sum() / q["n"].groupby(q["sf"]).sum()).reindex(state.index)
+    US[k] = float((q[col] * q["n"]).sum() / q["n"].sum())
 
 # ---------------------------------------------------------------- religion: 2020 U.S. Religion Census
 rc = pd.read_stata(f"{RAW}/rcms2020.dta")
@@ -362,6 +367,10 @@ for k, cols in REL.items():
     # a missing group rate means no congregations of that group were reported in the county
     county[k] = rc[cols].fillna(0).sum(axis=1).where(has).reindex(base.index).where(county["pop"] >= 1000)
 
+# Connecticut's planning regions have no Religion Census rates, but its old counties do: weight those by their 2020 population
+ct = rc[rc.index.str[:2] == "09"]
+ct_rel = {k: float((ct[cols].fillna(0).sum(axis=1) * ct["POP2020"]).sum() / ct["POP2020"].sum()) for k, cols in REL.items()}
+
 # ---------------------------------------------------------------- state values for county-only sources
 W_ONLY = list(SC.keys()) + ["mobility", "mobility_gap_bw", "police_rate", "police_black_disp"] + list(SVI) + list(NRI) + list(REL)
 for k in W_ONLY:
@@ -370,6 +379,8 @@ for k in W_ONLY:
     num = (v[ok] * w[ok]).groupby(sfips_of[ok]).sum()
     den = w[ok].groupby(sfips_of[ok]).sum()
     state[k] = (num / den).reindex(state.index)
+for k, v in ct_rel.items():
+    state.loc["09", k] = v
 # police measures are exact at state level, recompute from counts
 st_tot = tot.groupby(sfips_of).sum()
 state["police_rate"] = 1e6 * st_tot / state["pop"] / n_years
@@ -441,10 +452,10 @@ SOURCES = {
              url="https://hazards.fema.gov/nri/", note="Scores are percentiles among all counties. Read from FEMA's public map layer. State values are population-weighted county averages."),
  "abs": dict(name="County slavery data", org="Acharya, Blackwell & Sen (2016), as shared by Galvan et al. (2026)", vintage="1860 Census",
              url="https://doi.org/10.7910/DVN/CAEEG7",
-             note="Share of residents enslaved in 1860, carried to year-2000 county lines. Counties that did not exist in 1860 (for example in the Dakotas and Oklahoma) have no value; free states show 0. State values use 1860 populations."),
+             note="Share of residents enslaved in 1860, carried to year-2000 county lines. Counties that did not exist in 1860 (for example in the Dakotas and Oklahoma) have no value, and neither do Virginia's independent cities, Miami-Dade and D.C., which the source leaves blank; free states show 0. State values use 1860 populations."),
  "lynch": dict(name="Lynching records", org="Tolnay & Beck (via Acharya, Blackwell & Sen) and Seguin & Rigby (2019)", vintage="1882–1941",
                url="https://doi.org/10.1177/2378023119841780",
-               note="Tolnay & Beck cover AL, AR, FL, GA, KY, LA, MS, NC, SC and TN (1882–1930); Seguin & Rigby cover the other 38 lower states (1883–1941). Shown per 10,000 residents in 1910. Records are placed in the county where the killing happened, as it was then; a few fall in counties that no longer exist. Alaska, Hawaii and D.C. have no value."),
+               note="Tolnay & Beck cover AL, AR, FL, GA, KY, LA, MS, NC, SC and TN (1882–1930); Seguin & Rigby cover the other 38 lower states (1883–1941). Shown per 10,000 residents in 1910; 28 counties formed after 1910 (62 records) have no rate, and very small 1910 counties can show high rates from one or two records. Records are placed in the county where the killing happened, as it was then; a few fall in counties that no longer exist. Alaska, Hawaii and D.C. have no value."),
  "iat": dict(name="Project Implicit Race IAT, county averages", org="Primbs & Calanchini (2026), from Project Implicit", vintage="2002–2024",
              url="https://doi.org/10.1177/19485506261495995",
              note="White respondents only; volunteers, not a random sample. Counties need at least 100 respondents. State values are respondent-weighted averages over all counties. Connecticut uses its old counties, so it has no county value."),
@@ -538,6 +549,8 @@ VARS += [
  V("rel_jewish", "Jewish", "religion", "%", 1, "rcms", "Adherents of Jewish congregations, as a share of residents."),
  V("rel_muslim", "Muslims", "religion", "%", 1, "rcms", "Adherents of Muslim congregations (estimated), as a share of residents."),
 ]
+for v in VARS:
+    if v["key"] in US: v["us"] = round(US[v["key"]], 4)
 var_keys = [v["key"] for v in VARS]
 for v in VARS:
     assert v["key"] in county.columns and v["key"] in state.columns, v["key"]

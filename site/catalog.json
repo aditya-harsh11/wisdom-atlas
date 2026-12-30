@@ -161,14 +161,14 @@
    "org": "Acharya, Blackwell & Sen (2016), as shared by Galvan et al. (2026)",
    "vintage": "1860 Census",
    "url": "https://doi.org/10.7910/DVN/CAEEG7",
-   "note": "Share of residents enslaved in 1860, carried to year-2000 county lines. Counties that did not exist in 1860 (for example in the Dakotas and Oklahoma) have no value; free states show 0. State values use 1860 populations."
+   "note": "Share of residents enslaved in 1860, carried to year-2000 county lines. Counties that did not exist in 1860 (for example in the Dakotas and Oklahoma) have no value, and neither do Virginia's independent cities, Miami-Dade and D.C., which the source leaves blank; free states show 0. State values use 1860 populations."
   },
   "lynch": {
    "name": "Lynching records",
    "org": "Tolnay & Beck (via Acharya, Blackwell & Sen) and Seguin & Rigby (2019)",
    "vintage": "1882\u20131941",
    "url": "https://doi.org/10.1177/2378023119841780",
-   "note": "Tolnay & Beck cover AL, AR, FL, GA, KY, LA, MS, NC, SC and TN (1882\u20131930); Seguin & Rigby cover the other 38 lower states (1883\u20131941). Shown per 10,000 residents in 1910. Records are placed in the county where the killing happened, as it was then; a few fall in counties that no longer exist. Alaska, Hawaii and D.C. have no value."
+   "note": "Tolnay & Beck cover AL, AR, FL, GA, KY, LA, MS, NC, SC and TN (1882\u20131930); Seguin & Rigby cover the other 38 lower states (1883\u20131941). Shown per 10,000 residents in 1910; 28 counties formed after 1910 (62 records) have no rate, and very small 1910 counties can show high rates from one or two records. Records are placed in the county where the killing happened, as it was then; a few fall in counties that no longer exist. Alaska, Hawaii and D.C. have no value."
   },
   "iat": {
    "name": "Project Implicit Race IAT, county averages",
@@ -1112,6 +1112,7 @@
    "dec": 1,
    "src": "abs",
    "desc": "Share of the county's 1860 population that was enslaved, from the 1860 Census.",
+   "us": 12.6385,
    "n": 2415
   },
   {
@@ -1122,6 +1123,7 @@
    "dec": 2,
    "src": "lynch",
    "desc": "Recorded lynchings per 10,000 residents of the county in 1910, the middle of the period.",
+   "us": 0.4137,
    "n": 2927
   },
   {
@@ -1132,6 +1134,7 @@
    "dec": 2,
    "src": "iat",
    "desc": "Average Race IAT score of White respondents; above 0 means quicker to pair White people with good words and Black people with bad ones.",
+   "us": 0.4019,
    "n": 1232
   },
   {
@@ -1142,6 +1145,7 @@
    "dec": 2,
    "src": "iat",
    "desc": "Average feeling-thermometer gap (White minus Black) reported by White respondents, from Project Implicit's 0\u201310 warmth ratings.",
+   "us": 0.8776,
    "n": 1232
   },
   {
