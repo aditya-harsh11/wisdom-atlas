@@ -4,7 +4,7 @@ Written 2026-12-16 by Alexander Mueller for Aditya, who is taking the project ov
 
 ## Where things stand
 
-The live site is a single map page. It shows any of the 25 WISDOM survey items, or any of 60 outside county measures, for every U.S. county or state. Visitors can search for a place, zoom to a state, switch between a full 0–100% color scale and one fitted to the values on the map, and change the text size. A side panel shows the selected place's value and population, with its state and the U.S. for comparison.
+The live site is a single map page. It shows any of the 25 WISDOM survey items, or any of 72 outside county measures, for every U.S. county or state. Visitors can search for a place, zoom to a state, switch between a full 0–100% color scale and one fitted to the values on the map, and change the text size. A side panel shows the selected place's value and population, with its state and the U.S. for comparison.
 
 The correlation analysis the project was set up for is **built but not on the live site**. The first version had a two-measure correlation view and a full correlation matrix. Both were taken off the live site on 2026-12-10 at the study lead's request, which was to keep the map as the main page and put correlations on a separate page. Their code is in [archive/v1-full-atlas-2026-11-24](../archive/v1-full-atlas-2026-11-24/), and the correlation engine itself is still inside `site/index.html` (the `Stats` block), unused.
 
@@ -26,6 +26,15 @@ Built by Aditya from Markus Brauer's email of 2026-12-16 ("WISDOM - Logos, tabs,
 - **Explore page:** the yellow "Read before quoting a number" line is removed (the Data and methods view still explains why WISDOM values follow demographics).
 - **22 more outside measures** for the correlations: CDC Social Vulnerability Index (4), FEMA National Risk Index (heat, wildfire, flooding, overall risk, resilience), Vera Institute jail and prison rates and the Black-to-White jail ratio, and from County Health Rankings and the Census: unemployment, broadband, suicide, overdose and firearm deaths, food insecurity, frequent mental distress, fine-particle air pollution, median age, homeownership. Every original number is unchanged.
 - **Not done:** Neighborhood Atlas (Area Deprivation Index) needs a sign-up and is by block group; Social Explorer is paid; the Justice Map is drawn from Census race and income data the atlas already has; there is no county violent crime measure (see `docs/DATA.md`). The GitHub repo is renamed to `wisdom-atlas`, as Randy asked; the site is at https://aditya-harsh11.github.io/wisdom-atlas/.
+
+## Version 3, third round (2026-12-29 meeting with Randy)
+
+- **Look:** no ↗ arrows on the red tabs, no "Unofficial preview" labels, a larger institute logo, and a footer laid out like the institute's own site footer (contact block, "Part of the Universities of Wisconsin", feedback line), in text.
+- **Search:** type buttons and examples in Randy's order (city, county, district, state), shortest form first ("Berkeley or Berkeley, CA").
+- **Districts:** a picked district now shows above the county's numbers, with "Show the county first" to swap. The land-share info boxes are gone; partly covered counties say "(partly)". How to show split counties is an open question for Randy.
+- **Map:** "Gap from U.S." is hidden (its code stays in `mapColor()`, so it can come back). A Colors menu offers six palettes, two of them colorblind-safe (viridis and cividis, flipped so darker means higher), plus "Pick your own" with a color picker; the choice is remembered. The title area keeps room for the longest question, so the map no longer changes size when the measure changes. Picking a state still selects its most populous county (Franklin County for Ohio, because of Columbus).
+- **Explore:** the plot starts on "After adjustment" whenever something is held constant; "Places off the pattern" is removed (Randy does not want places compared).
+- **Data:** 12 more outside measures (72 in all): Harris vote share, 1860 enslaved share, recorded lynchings, Race IAT and explicit bias, and seven Religion Census rates. See `docs/DATA.md`. No county gun ownership data is public.
 
 ## The project's goal
 

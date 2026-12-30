@@ -8,13 +8,17 @@ Every number on the site comes from the public sources below. `pipeline/build_da
 | --- | --- | --- | --- |
 | [Wisconsin Diversity Opinion Maps (WISDOM)](https://ids.wisc.edu/wisdom/) | Institute for Diversity Science, UW–Madison | Ipsos KnowledgePanel survey, July 2026 (n = 4,775), MRP estimates | 25 measures. Modeled share of adults who agree. Read from the public map layer; the official data download has not been released yet. |
 | [American Community Survey 5-year estimates](https://www.census.gov/programs-surveys/acs) | U.S. Census Bureau | 2020–2024 | 14 measures. Tables B01002, B01003, B03002, B05002, B15003, B17001, B19001, B19001B, B19001H, B19013, B19083, B25003. |
-| [2024 presidential returns by county](https://github.com/tonmcg/US_County_Level_Election_Results_08-24) | Compiled by T. McGovern from state reporting | 2024 | 1 measure. Alaska reports by election district, so Alaska boroughs have no value. |
+| [2024 presidential returns by county](https://github.com/tonmcg/US_County_Level_Election_Results_08-24) | Compiled by T. McGovern from state reporting | 2024 | 2 measures. Alaska reports by election district, so Alaska boroughs have no value. |
 | [County Health Rankings analytic data](https://www.countyhealthrankings.org/) | University of Wisconsin Population Health Institute | 2025 release | 22 measures. Race-specific values are suppressed where counts are small. |
 | [Social Capital Atlas](https://www.socialcapital.org/) | Chetty et al. (2022), Opportunity Insights and Meta | 2022 release | 7 measures. Uses 2018 county boundaries, so Connecticut planning regions have no value. |
 | [Opportunity Atlas county outcomes](https://www.opportunityatlas.org/) | Opportunity Insights | 1978–83 birth cohorts | 2 measures. Uses 2010 county boundaries. |
 | [Fatal Force database](https://github.com/washingtonpost/data-police-shootings) | The Washington Post | 2015–2024 | 2 measures. Fatal police shootings, placed in counties by their coordinates. |
 | [Social Vulnerability Index](https://www.atsdr.cdc.gov/place-health/php/svi/) | CDC/ATSDR | 2022 (built from ACS 2018–2022) | 4 measures. Percentile ranks among all counties. State values are population-weighted county averages. |
 | [National Risk Index](https://hazards.fema.gov/nri/) | FEMA | December 2025 | 5 measures. Scores are percentiles among all counties. Read from FEMA's public map layer. State values are population-weighted county averages. |
+| [County slavery data](https://doi.org/10.7910/DVN/CAEEG7) | Acharya, Blackwell & Sen (2016), as shared by Galvan et al. (2026) | 1860 Census | 1 measure. Share of residents enslaved in 1860, carried to year-2000 county lines. Counties that did not exist in 1860 (for example in the Dakotas and Oklahoma) have no value; free states show 0. State values use 1860 populations. |
+| [Lynching records](https://doi.org/10.1177/2378023119841780) | Tolnay & Beck (via Acharya, Blackwell & Sen) and Seguin & Rigby (2019) | 1882–1941 | 1 measure. Tolnay & Beck cover AL, AR, FL, GA, KY, LA, MS, NC, SC and TN (1882–1930); Seguin & Rigby cover the other 38 lower states (1883–1941). Records are placed in the county where the killing happened, as it was then; a few fall in counties that no longer exist. Alaska, Hawaii and D.C. have no value. |
+| [Project Implicit Race IAT, county averages](https://doi.org/10.1177/19485506261495995) | Primbs & Calanchini (2026), from Project Implicit | 2002–2024 | 2 measures. White respondents only; volunteers, not a random sample. Counties need at least 100 respondents. State values are respondent-weighted averages over all counties. Connecticut uses its old counties, so it has no county value. |
+| [2020 U.S. Religion Census, county file](https://www.thearda.com/data-archive?fid=RCMSCY20) | Association of Statisticians of American Religious Bodies, via the ARDA | 2020 | 7 measures. Adherents of congregations as a share of residents. Congregations can draw from outside the county, so a few small counties pass 100%. Jewish combines Conservative, Orthodox, Reform and independent congregations. Uses old Connecticut counties. |
 | [Incarceration Trends](https://github.com/vera-institute/incarceration-trends) | Vera Institute of Justice | 2019 | 3 measures. Jail and prison populations per 100,000 residents aged 15–64. Uses pre-2022 county lines, so Connecticut has no value; states with unified jail systems report no county jails. |
 
 ## How the WISDOM estimates were obtained
@@ -61,13 +65,14 @@ The site shows the share of adults estimated to agree, answer yes, or (for the s
 | `leaders_accountable_inclusion` | Leaders in organizations should be held accountable for fostering an inclusive workplace culture and achieving measurable diversity goals. | Who should act? | 74.7% |
 | `bothered_white_minority` | I am bothered by the projection that White people will eventually be a numerical minority in the U.S. | Demographic change | 38.1% |
 
-## Outside measures (60)
+## Outside measures (72)
 
 "Counties" is how many of the 3,144 counties have a value.
 
 | Key | Measure | Group | Unit | Source | Counties | Definition |
 | --- | --- | --- | --- | --- | --- | --- |
 | `trump24` | Trump vote share, 2024 | Politics and demographics | % | Election returns | 3,116 | Share of all presidential votes cast for Donald Trump in 2024. |
+| `dem24` | Harris (Democratic) vote share, 2024 | Politics and demographics | % | Election returns | 3,116 | Share of all presidential votes cast for Kamala Harris, the Democratic candidate, in 2024. |
 | `ba_plus` | Adults with a bachelor's degree | Politics and demographics | % | ACS | 3,144 | Share of adults 25 and older with a bachelor's degree or higher. |
 | `med_income` | Median household income | Politics and demographics | $ | ACS | 3,143 | Median household income in the past 12 months. |
 | `poverty` | Poverty rate | Politics and demographics | % | ACS | 3,144 | Share of people below the federal poverty line. |
@@ -77,11 +82,11 @@ The site shows the share of adults estimated to agree, answer yes, or (for the s
 | `pct_hispanic` | Hispanic residents | Politics and demographics | % | ACS | 3,144 | Share of residents who are Hispanic or Latino. |
 | `pct_foreign` | Foreign-born residents | Politics and demographics | % | ACS | 3,144 | Share of residents born outside the United States. |
 | `diversity_index` | Racial and ethnic diversity index | Politics and demographics | /100 | ACS | 3,144 | Chance that two residents picked at random belong to different racial or ethnic groups. |
-| `ice_race_income` | Racialized economic segregation (ICE) | Segregation and inequality | – | ACS | 3,144 | Index of Concentration at the Extremes: high-income White households minus low-income Black households, over all households. From −1 (deprived) to +1 (privileged). The exposure in Zhang et al. (2023). |
-| `ice_income` | Income concentration (ICE) | Segregation and inequality | – | ACS | 3,144 | Households earning $100,000 or more minus households under $25,000, over all households. |
+| `ice_race_income` | Racialized economic segregation (ICE) | Segregation and inequality |  | ACS | 3,144 | Index of Concentration at the Extremes: high-income White households minus low-income Black households, over all households. From −1 (deprived) to +1 (privileged). The exposure in Zhang et al. (2023). |
+| `ice_income` | Income concentration (ICE) | Segregation and inequality |  | ACS | 3,144 | Households earning $100,000 or more minus households under $25,000, over all households. |
 | `seg_bw` | Black/White residential segregation | Segregation and inequality | /100 | County Health Rankings | 2,064 | Dissimilarity index: share of either group that would have to move for an even spread. |
-| `school_seg` | School segregation | Segregation and inequality | – | County Health Rankings | 2,931 | How unevenly students of different races are spread across schools. 0 is even, 1 is fully segregated. |
-| `gini` | Income inequality (Gini) | Segregation and inequality | – | ACS | 3,144 | Gini index of household income. 0 is perfect equality. |
+| `school_seg` | School segregation | Segregation and inequality |  | County Health Rankings | 2,931 | How unevenly students of different races are spread across schools. 0 is even, 1 is fully segregated. |
+| `gini` | Income inequality (Gini) | Segregation and inequality |  | ACS | 3,144 | Gini index of household income. 0 is perfect equality. |
 | `inc_ratio_bw` | Black-to-White household income ratio | Segregation and inequality | × | County Health Rankings | 1,767 | Median Black household income divided by median White household income. |
 | `pay_gap` | Women's pay per dollar of men's | Segregation and inequality | $ | County Health Rankings | 3,135 | Women's median earnings for each dollar of men's median earnings. |
 | `life_exp` | Life expectancy | Health | yrs | County Health Rankings | 3,060 | Average years a person can expect to live. |
@@ -93,11 +98,11 @@ The site shows the share of adults estimated to agree, answer yes, or (for the s
 | `mental_days` | Poor mental health days | Health | days | County Health Rankings | 3,144 | Average mentally unhealthy days reported in the past 30. |
 | `child_pov` | Children in poverty | Health | % | County Health Rankings | 3,143 | Share of people under 18 in poverty. |
 | `homicide` | Homicide rate | Health | per 100k | County Health Rankings | 1,425 | Deaths by homicide per 100,000 residents. |
-| `ec` | Economic connectedness | Social capital | – | Social Capital Atlas | 3,009 | How many high-income friends low-income residents have, relative to an even mix. The headline measure in Chetty et al. (2022). |
-| `exposure` | Exposure to high-income people | Social capital | – | Social Capital Atlas | 3,003 | Share of high-income people in low-income residents' groups, relative to an even mix. |
-| `friend_bias` | Friending bias | Social capital | – | Social Capital Atlas | 3,003 | How much less low-income residents befriend the high-income people they are exposed to. |
-| `clustering` | Friendship clustering | Social capital | – | Social Capital Atlas | 3,080 | How often two friends of a person are friends with each other. |
-| `support_ratio` | Support ratio | Social capital | – | Social Capital Atlas | 3,080 | Share of friendships where the pair has at least one friend in common. |
+| `ec` | Economic connectedness | Social capital |  | Social Capital Atlas | 3,009 | How many high-income friends low-income residents have, relative to an even mix. The headline measure in Chetty et al. (2022). |
+| `exposure` | Exposure to high-income people | Social capital |  | Social Capital Atlas | 3,003 | Share of high-income people in low-income residents' groups, relative to an even mix. |
+| `friend_bias` | Friending bias | Social capital |  | Social Capital Atlas | 3,003 | How much less low-income residents befriend the high-income people they are exposed to. |
+| `clustering` | Friendship clustering | Social capital |  | Social Capital Atlas | 3,080 | How often two friends of a person are friends with each other. |
+| `support_ratio` | Support ratio | Social capital |  | Social Capital Atlas | 3,080 | Share of friendships where the pair has at least one friend in common. |
 | `volunteering` | Volunteering rate | Social capital | % | Social Capital Atlas | 3,080 | Share of Facebook users in volunteering or activism groups. |
 | `civic_orgs` | Civic organizations | Social capital | per 1k | Social Capital Atlas | 3,080 | Facebook pages of civic organizations per 1,000 users. |
 | `turnout` | Voter turnout | Social capital | % | County Health Rankings | 3,104 | Share of citizens 18 and older who voted in the 2020 presidential election. |
@@ -114,9 +119,9 @@ The site shows the share of adults estimated to agree, answer yes, or (for the s
 | `firearm_deaths` | Firearm deaths | Health | per 100k | County Health Rankings | 2,306 | Deaths by firearms, including homicides, suicides and accidents, per 100,000 residents. |
 | `food_insecure` | Food insecurity | Health | % | County Health Rankings | 3,144 | Share of residents without reliable access to enough food. |
 | `mental_distress` | Frequent mental distress | Health | % | County Health Rankings | 3,144 | Share of adults reporting 14 or more mentally unhealthy days a month. |
-| `jail_rate` | Jail population | Policing and incarceration | per 100k | Vera Institute | 2,902 | People held in local jails per 100,000 residents aged 15–64, 2019. |
+| `jail_rate` | Jail population | Policing and incarceration | per 100k | Vera Institute | 2,902 | People held in local jails per 100,000 residents aged 15–64, 2019. Very high rates usually mean a small county whose jail holds people from elsewhere. |
 | `jail_ratio_bw` | Black-to-White jail rate ratio | Policing and incarceration | × | Vera Institute | 1,248 | Black jail rate divided by the White jail rate, 2019. Shown where both groups have at least 1,000 residents aged 15–64. |
-| `prison_rate` | Prison population | Policing and incarceration | per 100k | Vera Institute | 2,593 | People from the county held in state prison per 100,000 residents aged 15–64, 2019. |
+| `prison_rate` | Prison population | Policing and incarceration | per 100k | Vera Institute | 2,593 | People from the county held in state prison per 100,000 residents aged 15–64, 2019. Small counties can show extreme rates. |
 | `svi` | Social Vulnerability Index | Social vulnerability | pctile | CDC SVI | 3,144 | Overall CDC vulnerability ranking from 16 Census measures. 100 is the most vulnerable county. |
 | `svi_ses` | Socioeconomic vulnerability | Social vulnerability | pctile | CDC SVI | 3,144 | SVI theme for poverty, unemployment, housing cost, education and health insurance. |
 | `svi_household` | Household vulnerability | Social vulnerability | pctile | CDC SVI | 3,144 | SVI theme for age, disability, single-parent homes and limited English. |
@@ -127,6 +132,17 @@ The site shows the share of adults estimated to agree, answer yes, or (for the s
 | `wildfire_risk` | Wildfire risk | Climate and natural hazards | pctile | FEMA NRI | 3,144 | FEMA's risk score for wildfires. |
 | `flood_risk` | Inland flooding risk | Climate and natural hazards | pctile | FEMA NRI | 3,144 | FEMA's risk score for river and inland flooding. |
 | `air_pm25` | Air pollution (fine particles) | Climate and natural hazards | µg/m³ | County Health Rankings | 3,059 | Average daily density of fine particulate matter (PM2.5). |
+| `slave1860` | Enslaved share of residents, 1860 | History of slavery and racial violence | % | Acharya, Blackwell & Sen | 2,415 | Share of the county's 1860 population that was enslaved, from the 1860 Census. |
+| `lynchings` | Recorded lynchings, 1882–1941 | History of slavery and racial violence |  | Tolnay & Beck; Seguin & Rigby | 3,108 | Number of recorded lynchings in the county. |
+| `iat_race` | Implicit pro-White bias (Race IAT) | Racial bias (Project Implicit) |  | Project Implicit | 1,232 | Average Race IAT score of White respondents; above 0 means quicker to pair White people with good words and Black people with bad ones. |
+| `explicit_race` | Warmer feelings toward White than Black people | Racial bias (Project Implicit) |  | Project Implicit | 1,232 | Average feeling-thermometer gap (White minus Black) reported by White respondents. |
+| `rel_total` | Religious adherents | Religion | % | U.S. Religion Census | 3,133 | Members of any reported congregation, as a share of residents. |
+| `rel_evan` | Evangelical Protestants | Religion | % | U.S. Religion Census | 3,133 | Adherents of evangelical Protestant congregations, as a share of residents. |
+| `rel_mainline` | Mainline Protestants | Religion | % | U.S. Religion Census | 3,133 | Adherents of mainline Protestant congregations, as a share of residents. |
+| `rel_blackprot` | Black Protestants | Religion | % | U.S. Religion Census | 3,133 | Adherents of historically Black Protestant churches, as a share of residents. |
+| `rel_cath` | Catholics | Religion | % | U.S. Religion Census | 3,133 | Adherents of Catholic congregations, as a share of residents. |
+| `rel_jewish` | Jewish | Religion | % | U.S. Religion Census | 3,133 | Adherents of Jewish congregations, as a share of residents. |
+| `rel_muslim` | Muslims | Religion | % | U.S. Religion Census | 3,133 | Adherents of Muslim congregations (estimated), as a share of residents. |
 
 ## Known gaps and quirks
 
@@ -137,6 +153,7 @@ The site shows the share of adults estimated to agree, answer yes, or (for the s
 - **State values.** WISDOM and County Health Rankings publish state figures, and those are used. Census measures and vote share are recomputed from county counts. For the Social Capital Atlas, the Opportunity Atlas and the police measures, a state's value is the population-weighted average of its counties (police measures are recomputed from counts).
 - **Population density** is analysed on a log scale.
 - **New measures (December 2026).** The CDC Social Vulnerability Index and FEMA National Risk Index scores are percentile ranks among all counties, so a state value (population-weighted average of its counties) is not itself a percentile. Jail and prison measures are Vera's 2019 figures, the last year before COVID-era releases and the last with prison data; states with unified jail systems (Alaska, Connecticut, Delaware, Hawaii, Rhode Island, Vermont) have no county jails, and Connecticut uses old county codes. A Black-to-White jail ratio is shown only where both groups have at least 1,000 residents aged 15–64. County Health Rankings dropped its violent crime measure, and FBI county crime files need an ICPSR login, so there is no violent crime measure yet.
+- **History, bias and religion (December 29 round).** The 1860 enslaved share and the Tolnay & Beck lynching counts come from the Acharya, Blackwell & Sen county file, taken from the public replication files of Galvan et al. (2026, PNAS) on OSF; they sit on year-2000 county lines, so Connecticut has no value. Lynchings join two sources with different years (Tolnay & Beck 1882–1930 for 10 Southern states, Seguin & Rigby 1883–1941 for the other 38 lower states); the second is free on OSF only for those 38 states, which is why the two are combined. Race IAT averages (Primbs & Calanchini, 2026) are from White volunteers on Project Implicit, so they are not a random sample, and a county needs 100 respondents to be shown (1,232 counties). Religion Census rates count congregation adherents, so a few small counties pass 100%. There is still no county gun ownership measure: Buttrick & Mazenc (2022) could not share theirs, and RAND's estimates are by state only.
 - **County Health Rankings download.** Since December 2026 countyhealthrankings.org blocks scripted downloads with a browser check. `fetch_data.sh` says so; download `analytic_data2025.csv` in a normal browser into `data/raw/`.
 - **The WISDOM layer dropped its national row on 2026-12-17.** County and state values are unchanged. `fetch_data.sh` falls back to the snapshot when the national row is missing.
 

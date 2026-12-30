@@ -161,8 +161,10 @@ e = pd.read_csv(f"{RAW}/elec2024.csv", dtype={"county_fips": str})
 e["sf"] = e["county_fips"].str[:2]
 ec = e.set_index("county_fips")
 county["trump24"] = (100 * ec["votes_gop"] / ec["total_votes"]).reindex(base.index)
-es = e.groupby("sf")[["votes_gop", "total_votes"]].sum()
+county["dem24"] = (100 * ec["votes_dem"] / ec["total_votes"]).reindex(base.index)
+es = e.groupby("sf")[["votes_gop", "votes_dem", "total_votes"]].sum()
 state["trump24"] = (100 * es["votes_gop"] / es["total_votes"]).reindex(state.index)
+state["dem24"] = (100 * es["votes_dem"] / es["total_votes"]).reindex(state.index)
 
 # ---------------------------------------------------------------- County Health Rankings 2025
 rd = csv.reader(open(f"{RAW}/chr2025.csv", encoding="utf-8-sig"))
@@ -304,8 +306,59 @@ jm = jail_measures(vc)
 for k in jm.columns:
     county[k] = jm[k]
 
+# ---------------------------------------------------------------- history: slavery in 1860 and lynchings
+# Acharya, Blackwell & Sen county file (on year-2000 county lines), as shared in the Galvan et al. (2026) replication files
+FIPS_FIX = {"46113": "46102", "51515": "51019", "12025": "12086"}   # county codes renamed or merged since
+ab = pd.read_csv(f"{RAW}/abs_county.csv")
+ab["fips"] = ab["FIPS"].map(lambda v: FIPS_FIX.get(f"{int(v):05d}", f"{int(v):05d}"))
+ab = ab.groupby("fips").agg(pslave=("pslave1860", "first"), pop1860=("totpop1860", "first"), lyn=("lynchings", "sum"), st=("state.abb", "first"))
+county["slave1860"] = (100 * ab["pslave"]).reindex(base.index)
+sl = ab.dropna(subset=["pslave", "pop1860"]); sl = sl.assign(sf=sl.index.str[:2])
+state["slave1860"] = (100 * (sl["pslave"] * sl["pop1860"]).groupby(sl["sf"]).sum() / sl["pop1860"].groupby(sl["sf"]).sum()).reindex(state.index)
+# lynchings: Tolnay-Beck counts (in the file above) for the 10 states it covers, Seguin & Rigby (2019) for the other 38
+# contiguous states; counties as they were at the time, so a few records fall in counties that no longer exist
+TB = {"01", "05", "12", "13", "21", "22", "28", "37", "45", "47"}
+lower48 = base.index[~base.index.str[:2].isin({"02", "15", "11"})]
+lyn = pd.Series(0.0, index=lower48)
+tb = ab[ab.index.str[:2].isin(TB)]["lyn"]
+lyn.update(tb.reindex(lyn.index[lyn.index.str[:2].isin(TB)]).fillna(0))
+sr = pd.read_csv(f"{RAW}/lynch_sr.csv", dtype=str)
+sr = sr[~sr["state_fips"].str.zfill(2).isin(TB)]
+srf = sr["full_fips"].str.zfill(5).map(lambda f: FIPS_FIX.get(f, f))
+src = srf.value_counts()
+lyn_lost = int(src[~src.index.isin(lyn.index)].sum())
+lyn = lyn.add(src[src.index.isin(lyn.index)], fill_value=0)
+county["lynchings"] = lyn.reindex(base.index)
+st_lyn = tb.groupby(tb.index.str[:2]).sum().add(srf.str[:2].value_counts(), fill_value=0)
+state["lynchings"] = st_lyn.reindex(state.index).where(state.index.isin(lower48.str[:2].unique()))
+state.loc[state.index.isin(lower48.str[:2].unique()) & state["lynchings"].isna(), "lynchings"] = 0
+print("lynchings", {"tolnay_beck": int(tb.sum()), "seguin_rigby": int(len(sr)), "not_placed": lyn_lost})
+
+# ---------------------------------------------------------------- racial bias: Project Implicit, county averages
+# Primbs & Calanchini (2026); White respondents 2002–2024. Only counties with at least 100 respondents are shown.
+ia = pd.read_csv(f"{RAW}/iat_county.csv", dtype={"county_fips": str}).set_index("county_fips")
+ok = ia["n"] >= 100
+county["iat_race"] = ia["avg_IAT"].where(ok).reindex(base.index)
+county["explicit_race"] = ia["ExplicitBias"].where(ok).reindex(base.index)
+iw = ia.assign(sf=ia.index.str[:2])
+for k, col in [("iat_race", "avg_IAT"), ("explicit_race", "ExplicitBias")]:
+    q = iw.dropna(subset=[col])
+    state[k] = ((q[col] * q["n"]).groupby(q["sf"]).sum() / q["n"].groupby(q["sf"]).sum()).reindex(state.index)
+
+# ---------------------------------------------------------------- religion: 2020 U.S. Religion Census
+rc = pd.read_stata(f"{RAW}/rcms2020.dta")
+rc["fips"] = rc["fips"].map(lambda v: f"{int(v):05d}")
+rc = rc.set_index("fips")
+has = rc["TOTRATE_2020"].notna()
+REL = {"rel_total": ["TOTRATE_2020"], "rel_evan": ["EVANRATE_2020"], "rel_mainline": ["MPRTRATE_2020"],
+       "rel_blackprot": ["BPRTRATE_2020"], "rel_cath": ["CATHRATE_2020"],
+       "rel_jewish": ["CJUDRATE_2020", "IJUDRATE_2020", "OJUDRATE_2020", "RJUDRATE_2020"], "rel_muslim": ["MSLMRATE_2020"]}
+for k, cols in REL.items():
+    # a missing group rate means no congregations of that group were reported in the county
+    county[k] = rc[cols].fillna(0).sum(axis=1).where(has).reindex(base.index)
+
 # ---------------------------------------------------------------- state values for county-only sources
-W_ONLY = list(SC.keys()) + ["mobility", "mobility_gap_bw", "police_rate", "police_black_disp"] + list(SVI) + list(NRI)
+W_ONLY = list(SC.keys()) + ["mobility", "mobility_gap_bw", "police_rate", "police_black_disp"] + list(SVI) + list(NRI) + list(REL)
 for k in W_ONLY:
     v, w = county[k], county["pop"]
     ok = v.notna() & w.notna()
@@ -355,6 +408,9 @@ GROUPS = [
  dict(id="policing", kind="outside", label="Policing and incarceration"),
  dict(id="vulnerability", kind="outside", label="Social vulnerability"),
  dict(id="climate", kind="outside", label="Climate and natural hazards"),
+ dict(id="history", kind="outside", label="History of slavery and racial violence"),
+ dict(id="bias", kind="outside", label="Racial bias (Project Implicit)"),
+ dict(id="religion", kind="outside", label="Religion"),
 ]
 SOURCES = {
  "wisdom": dict(name="Wisconsin Diversity Opinion Maps (WISDOM)", org="Institute for Diversity Science, UW–Madison",
@@ -378,6 +434,18 @@ SOURCES = {
              url="https://www.atsdr.cdc.gov/place-health/php/svi/", note="Percentile ranks among all counties. State values are population-weighted county averages."),
  "nri": dict(name="National Risk Index", org="FEMA", vintage=nri_version,
              url="https://hazards.fema.gov/nri/", note="Scores are percentiles among all counties. Read from FEMA's public map layer. State values are population-weighted county averages."),
+ "abs": dict(name="County slavery data", org="Acharya, Blackwell & Sen (2016), as shared by Galvan et al. (2026)", vintage="1860 Census",
+             url="https://doi.org/10.7910/DVN/CAEEG7",
+             note="Share of residents enslaved in 1860, carried to year-2000 county lines. Counties that did not exist in 1860 (for example in the Dakotas and Oklahoma) have no value; free states show 0. State values use 1860 populations."),
+ "lynch": dict(name="Lynching records", org="Tolnay & Beck (via Acharya, Blackwell & Sen) and Seguin & Rigby (2019)", vintage="1882–1941",
+               url="https://doi.org/10.1177/2378023119841780",
+               note="Tolnay & Beck cover AL, AR, FL, GA, KY, LA, MS, NC, SC and TN (1882–1930); Seguin & Rigby cover the other 38 lower states (1883–1941). Records are placed in the county where the killing happened, as it was then; a few fall in counties that no longer exist. Alaska, Hawaii and D.C. have no value."),
+ "iat": dict(name="Project Implicit Race IAT, county averages", org="Primbs & Calanchini (2026), from Project Implicit", vintage="2002–2024",
+             url="https://doi.org/10.1177/19485506261495995",
+             note="White respondents only; volunteers, not a random sample. Counties need at least 100 respondents. State values are respondent-weighted averages over all counties. Connecticut uses its old counties, so it has no county value."),
+ "rcms": dict(name="2020 U.S. Religion Census, county file", org="Association of Statisticians of American Religious Bodies, via the ARDA", vintage="2020",
+              url="https://www.thearda.com/data-archive?fid=RCMSCY20",
+              note="Adherents of congregations as a share of residents. Congregations can draw from outside the county, so a few small counties pass 100%. Jewish combines Conservative, Orthodox, Reform and independent congregations. Uses old Connecticut counties."),
  "vera": dict(name="Incarceration Trends", org="Vera Institute of Justice", vintage="2019",
               url="https://github.com/vera-institute/incarceration-trends",
               note="Jail and prison populations per 100,000 residents aged 15–64. Uses pre-2022 county lines, so Connecticut has no value; states with unified jail systems report no county jails."),
@@ -391,6 +459,7 @@ VARS = [V(k, lab, sec, "%", 1, "wisdom",
           q=q, nat=national[k]) for k, lab, sec, q, sc_ in WISDOM_ITEMS]
 VARS += [
  V("trump24", "Trump vote share, 2024", "context", "%", 1, "vote", "Share of all presidential votes cast for Donald Trump in 2024."),
+ V("dem24", "Harris (Democratic) vote share, 2024", "context", "%", 1, "vote", "Share of all presidential votes cast for Kamala Harris, the Democratic candidate, in 2024."),
  V("ba_plus", "Adults with a bachelor's degree", "context", "%", 1, "acs", "Share of adults 25 and older with a bachelor's degree or higher."),
  V("med_income", "Median household income", "context", "$", 0, "acs", "Median household income in the past 12 months."),
  V("poverty", "Poverty rate", "context", "%", 1, "acs", "Share of people below the federal poverty line."),
@@ -452,6 +521,17 @@ VARS += [
  V("wildfire_risk", "Wildfire risk", "climate", "pctile", 1, "nri", "FEMA's risk score for wildfires."),
  V("flood_risk", "Inland flooding risk", "climate", "pctile", 1, "nri", "FEMA's risk score for river and inland flooding."),
  V("air_pm25", "Air pollution (fine particles)", "climate", "µg/m³", 1, "chr", "Average daily density of fine particulate matter (PM2.5)."),
+ V("slave1860", "Enslaved share of residents, 1860", "history", "%", 1, "abs", "Share of the county's 1860 population that was enslaved, from the 1860 Census."),
+ V("lynchings", "Recorded lynchings, 1882–1941", "history", "", 0, "lynch", "Number of recorded lynchings in the county."),
+ V("iat_race", "Implicit pro-White bias (Race IAT)", "bias", "", 2, "iat", "Average Race IAT score of White respondents; above 0 means quicker to pair White people with good words and Black people with bad ones."),
+ V("explicit_race", "Warmer feelings toward White than Black people", "bias", "", 2, "iat", "Average feeling-thermometer gap (White minus Black) reported by White respondents."),
+ V("rel_total", "Religious adherents", "religion", "%", 1, "rcms", "Members of any reported congregation, as a share of residents."),
+ V("rel_evan", "Evangelical Protestants", "religion", "%", 1, "rcms", "Adherents of evangelical Protestant congregations, as a share of residents."),
+ V("rel_mainline", "Mainline Protestants", "religion", "%", 1, "rcms", "Adherents of mainline Protestant congregations, as a share of residents."),
+ V("rel_blackprot", "Black Protestants", "religion", "%", 1, "rcms", "Adherents of historically Black Protestant churches, as a share of residents."),
+ V("rel_cath", "Catholics", "religion", "%", 1, "rcms", "Adherents of Catholic congregations, as a share of residents."),
+ V("rel_jewish", "Jewish", "religion", "%", 1, "rcms", "Adherents of Jewish congregations, as a share of residents."),
+ V("rel_muslim", "Muslims", "religion", "%", 1, "rcms", "Adherents of Muslim congregations (estimated), as a share of residents."),
 ]
 var_keys = [v["key"] for v in VARS]
 for v in VARS:

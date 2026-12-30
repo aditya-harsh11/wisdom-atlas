@@ -59,6 +59,14 @@ dl wapo.csv "https://raw.githubusercontent.com/washingtonpost/data-police-shooti
 dl svi2022.csv "https://svi.cdc.gov/Documents/Data/2022/csv/states_counties/SVI_2022_US_county.csv"
 dl vera.csv "https://raw.githubusercontent.com/vera-institute/incarceration-trends/main/incarceration_trends_county.csv"
 
+echo "History, bias and religion (public OSF files)"
+# Acharya, Blackwell & Sen county file (share enslaved in 1860, Tolnay-Beck lynchings), as shared with Galvan et al. (2026)
+dl galvan_osf.zip "https://osf.io/download/pqb6u/?view_only=80bd1c2e4ed44049a0da0b025db34cd6"
+unzip -o -j -q "$RAW/galvan_osf.zip" "Finalized_Data_mortality_slavery_5.29/Slavery-abs-jop-countydata.csv" -d "$RAW" && mv "$RAW/Slavery-abs-jop-countydata.csv" "$RAW/abs_county.csv"
+dl lynch_sr.csv "https://osf.io/download/tvf53/"          # Seguin & Rigby (2019), lynchings outside the Tolnay-Beck states
+dl iat_county.csv "https://osf.io/download/7s9ay/"        # Primbs & Calanchini (2026), county Race IAT averages
+dl rcms2020.dta "https://osf.io/download/jc2yv/"          # 2020 U.S. Religion Census county file (ARDA)
+
 echo "FEMA National Risk Index, county table (FEMA's public ArcGIS layer; the zip download refuses connections)"
 NRI="https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/National_Risk_Index_Counties/FeatureServer/0/query"
 NRI_F="STCOFIPS,NRI_VER,RISK_SCORE,SOVI_SCORE,RESL_SCORE,HWAV_RISKS,WFIR_RISKS,IFLD_RISKS"

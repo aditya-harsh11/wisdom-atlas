@@ -1,5 +1,5 @@
 {
- "built": "2026-12-23",
+ "built": "2026-12-30",
  "r2": {
   "min": 0.487,
   "median": 0.939,
@@ -75,6 +75,21 @@
    "id": "climate",
    "kind": "outside",
    "label": "Climate and natural hazards"
+  },
+  {
+   "id": "history",
+   "kind": "outside",
+   "label": "History of slavery and racial violence"
+  },
+  {
+   "id": "bias",
+   "kind": "outside",
+   "label": "Racial bias (Project Implicit)"
+  },
+  {
+   "id": "religion",
+   "kind": "outside",
+   "label": "Religion"
   }
  ],
  "sources": {
@@ -140,6 +155,34 @@
    "vintage": "December 2025",
    "url": "https://hazards.fema.gov/nri/",
    "note": "Scores are percentiles among all counties. Read from FEMA's public map layer. State values are population-weighted county averages."
+  },
+  "abs": {
+   "name": "County slavery data",
+   "org": "Acharya, Blackwell & Sen (2016), as shared by Galvan et al. (2026)",
+   "vintage": "1860 Census",
+   "url": "https://doi.org/10.7910/DVN/CAEEG7",
+   "note": "Share of residents enslaved in 1860, carried to year-2000 county lines. Counties that did not exist in 1860 (for example in the Dakotas and Oklahoma) have no value; free states show 0. State values use 1860 populations."
+  },
+  "lynch": {
+   "name": "Lynching records",
+   "org": "Tolnay & Beck (via Acharya, Blackwell & Sen) and Seguin & Rigby (2019)",
+   "vintage": "1882\u20131941",
+   "url": "https://doi.org/10.1177/2378023119841780",
+   "note": "Tolnay & Beck cover AL, AR, FL, GA, KY, LA, MS, NC, SC and TN (1882\u20131930); Seguin & Rigby cover the other 38 lower states (1883\u20131941). Records are placed in the county where the killing happened, as it was then; a few fall in counties that no longer exist. Alaska, Hawaii and D.C. have no value."
+  },
+  "iat": {
+   "name": "Project Implicit Race IAT, county averages",
+   "org": "Primbs & Calanchini (2026), from Project Implicit",
+   "vintage": "2002\u20132024",
+   "url": "https://doi.org/10.1177/19485506261495995",
+   "note": "White respondents only; volunteers, not a random sample. Counties need at least 100 respondents. State values are respondent-weighted averages over all counties. Connecticut uses its old counties, so it has no county value."
+  },
+  "rcms": {
+   "name": "2020 U.S. Religion Census, county file",
+   "org": "Association of Statisticians of American Religious Bodies, via the ARDA",
+   "vintage": "2020",
+   "url": "https://www.thearda.com/data-archive?fid=RCMSCY20",
+   "note": "Adherents of congregations as a share of residents. Congregations can draw from outside the county, so a few small counties pass 100%. Jewish combines Conservative, Orthodox, Reform and independent congregations. Uses old Connecticut counties."
   },
   "vera": {
    "name": "Incarceration Trends",
@@ -458,6 +501,16 @@
    "dec": 1,
    "src": "vote",
    "desc": "Share of all presidential votes cast for Donald Trump in 2024.",
+   "n": 3116
+  },
+  {
+   "key": "dem24",
+   "label": "Harris (Democratic) vote share, 2024",
+   "group": "context",
+   "unit": "%",
+   "dec": 1,
+   "src": "vote",
+   "desc": "Share of all presidential votes cast for Kamala Harris, the Democratic candidate, in 2024.",
    "n": 3116
   },
   {
@@ -1050,6 +1103,116 @@
    "src": "chr",
    "desc": "Average daily density of fine particulate matter (PM2.5).",
    "n": 3059
+  },
+  {
+   "key": "slave1860",
+   "label": "Enslaved share of residents, 1860",
+   "group": "history",
+   "unit": "%",
+   "dec": 1,
+   "src": "abs",
+   "desc": "Share of the county's 1860 population that was enslaved, from the 1860 Census.",
+   "n": 2415
+  },
+  {
+   "key": "lynchings",
+   "label": "Recorded lynchings, 1882\u20131941",
+   "group": "history",
+   "unit": "",
+   "dec": 0,
+   "src": "lynch",
+   "desc": "Number of recorded lynchings in the county.",
+   "n": 3108
+  },
+  {
+   "key": "iat_race",
+   "label": "Implicit pro-White bias (Race IAT)",
+   "group": "bias",
+   "unit": "",
+   "dec": 2,
+   "src": "iat",
+   "desc": "Average Race IAT score of White respondents; above 0 means quicker to pair White people with good words and Black people with bad ones.",
+   "n": 1232
+  },
+  {
+   "key": "explicit_race",
+   "label": "Warmer feelings toward White than Black people",
+   "group": "bias",
+   "unit": "",
+   "dec": 2,
+   "src": "iat",
+   "desc": "Average feeling-thermometer gap (White minus Black) reported by White respondents.",
+   "n": 1232
+  },
+  {
+   "key": "rel_total",
+   "label": "Religious adherents",
+   "group": "religion",
+   "unit": "%",
+   "dec": 1,
+   "src": "rcms",
+   "desc": "Members of any reported congregation, as a share of residents.",
+   "n": 3133
+  },
+  {
+   "key": "rel_evan",
+   "label": "Evangelical Protestants",
+   "group": "religion",
+   "unit": "%",
+   "dec": 1,
+   "src": "rcms",
+   "desc": "Adherents of evangelical Protestant congregations, as a share of residents.",
+   "n": 3133
+  },
+  {
+   "key": "rel_mainline",
+   "label": "Mainline Protestants",
+   "group": "religion",
+   "unit": "%",
+   "dec": 1,
+   "src": "rcms",
+   "desc": "Adherents of mainline Protestant congregations, as a share of residents.",
+   "n": 3133
+  },
+  {
+   "key": "rel_blackprot",
+   "label": "Black Protestants",
+   "group": "religion",
+   "unit": "%",
+   "dec": 1,
+   "src": "rcms",
+   "desc": "Adherents of historically Black Protestant churches, as a share of residents.",
+   "n": 3133
+  },
+  {
+   "key": "rel_cath",
+   "label": "Catholics",
+   "group": "religion",
+   "unit": "%",
+   "dec": 1,
+   "src": "rcms",
+   "desc": "Adherents of Catholic congregations, as a share of residents.",
+   "n": 3133
+  },
+  {
+   "key": "rel_jewish",
+   "label": "Jewish",
+   "group": "religion",
+   "unit": "%",
+   "dec": 1,
+   "src": "rcms",
+   "desc": "Adherents of Jewish congregations, as a share of residents.",
+   "n": 3133
+  },
+  {
+   "key": "rel_muslim",
+   "label": "Muslims",
+   "group": "religion",
+   "unit": "%",
+   "dec": 1,
+   "src": "rcms",
+   "desc": "Adherents of Muslim congregations (estimated), as a share of residents.",
+   "n": 3133
   }
  ],
  "controls": [

@@ -1,6 +1,6 @@
 # WISDOM Correlation Atlas
 
-An interactive county and state map of the **Wisconsin Diversity Opinion Maps (WISDOM)**, the Institute for Diversity Science's estimates of what U.S. adults think about diversity and discrimination. The site also carries 60 outside county measures (vote, Census demographics, health, segregation, social capital, mobility, policing and incarceration, social vulnerability, climate and natural hazards) for the correlation work the project was set up to do.
+An interactive county and state map of the **Wisconsin Diversity Opinion Maps (WISDOM)**, the Institute for Diversity Science's estimates of what U.S. adults think about diversity and discrimination. The site also carries 72 outside county measures (vote, Census demographics, health, segregation, social capital, mobility, policing and incarceration, social vulnerability, climate and natural hazards, the history of slavery and lynching, racial bias and religion) for the correlation work the project was set up to do.
 
 It is an unofficial prototype built for Randy Lee and the WISDOM project team. It is not a product of the Institute for Diversity Science or UW–Madison.
 
@@ -24,8 +24,8 @@ site/                 The site. Static files, no build step.
   explore.html        "Explore associations": scatterplot, correlation matrix, data and methods
   frame.css           Shared header, WISDOM tabs, donate box and footer for both pages
   assets/             Institute for Diversity Science logos (from the institute)
-  counties.csv        3,144 counties x 85 measures (25 WISDOM items + 60 outside measures)
-  states.csv          51 states (incl. DC) x the same 85 measures
+  counties.csv        3,144 counties x 97 measures (25 WISDOM items + 72 outside measures)
+  states.csv          51 states (incl. DC) x the same 97 measures
   catalog.json        Labels, units, groups, survey wording and sources for every measure
   geo.json            County shapes as TopoJSON, already projected (Albers USA)
   places.json         Cities and towns with their counties, for the search box
