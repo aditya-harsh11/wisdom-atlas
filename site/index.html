@@ -508,6 +508,9 @@ function sorted(k) {
   return g.cache.get(ck);
 }
 function pctile(k, v) { const s = sorted(k); return s.length ? 100 * d3.bisectLeft(s, v) / s.length : NaN; }
+// one U.S. figure for a measure, used under the title and in the panel's U.S. row: the published or stored figure,
+// else the county population-weighted average (the same in County and State view)
+function usValue(k) { const m = VAR.get(k); if (m.nat != null) return m.nat; if (m.us != null) return m.us; const c = D.county, a = c.v[k]; let t = 0, w = 0; for (let j = 0; j < c.n; j++) if (isFinite(a[j]) && c.pop[j] > 0) { t += a[j] * c.pop[j]; w += c.pop[j]; } return t / w; }
 function wmeanOf(k) { const g = D[S.geo], a = g.v[k]; let s = 0, w = 0; for (let i = 0; i < g.n; i++) if (isFinite(a[i]) && g.pop[i] > 0) { s += a[i] * g.pop[i]; w += g.pop[i]; } return s / w; }
 function spec(xk, yk, simple) {
   if (simple) return {};
@@ -610,7 +613,7 @@ function renderMap() {
   // headline
   const src = CAT.sources[m.src] || { name: 'Your file', vintage: '' };
   $('#map-h').textContent = m.q || m.label;
-  const us = m.nat != null ? `<b>${fmt(m.nat, m)}</b> of U.S. adults agree` : m.us != null ? `U.S. figure <b>${fmt(m.us, m)}</b>` : `U.S. population-weighted average <b>${fmt(wmeanOf(k), m)}</b>`;
+  const us = m.nat != null ? `<b>${fmt(m.nat, m)}</b> of U.S. adults agree` : m.us != null ? `U.S. figure <b>${fmt(m.us, m)}</b>` : `U.S. population-weighted average <b>${fmt(usValue(k), m)}</b>`;
   $('#map-sub').innerHTML = `${us} · ${esc(m.desc || '')} <span class="note">${esc(src.name)}${src.vintage ? ', ' + esc(src.vintage) : ''}.</span>`;
   // legend
   const back = v => m.log ? Math.pow(10, v) : v, stops = d3.range(0, 1.001, 0.1);
@@ -626,7 +629,7 @@ function renderProfile() {
   if (i == null) { box.innerHTML = `<p class="hint">Click a ${placeWord(1)} on the map to see its numbers.</p>`; return; }
   const k = S.mapVar, m = VAR.get(k), v = g.v[k][i], county = S.geo === 'county';
   const sti = county ? D.state.byAbbr.get(g.st[i]) : null;
-  const usv = m.nat != null ? m.nat : m.us != null ? m.us : (() => { const c = D.county, a = c.v[k]; let t = 0, w = 0; for (let j = 0; j < c.n; j++) if (isFinite(a[j]) && c.pop[j] > 0) { t += a[j] * c.pop[j]; w += c.pop[j]; } return t / w; })();
+  const usv = usValue(k);
   const word = m.unit === '%' ? 'Percent' : 'Value';
   const c = S.city && county && S.city.county === S.sel ? S.city : null;
   const cityline = c ? `<p class="cityline"><b>${esc(c.name)}, ${esc(c.st)}</b> is ${!c.also.length ? '' : c.share > 0.5 ? 'mostly ' : 'partly '}in ${esc(g.name[i])}${c.also.length ? '; it also reaches into ' + c.also.map(f => esc(D.county.name[D.county.idx.get(f)])).join(', ') : ''}. WISDOM estimates are made for counties, so the numbers below are for the county.</p>` : '';
